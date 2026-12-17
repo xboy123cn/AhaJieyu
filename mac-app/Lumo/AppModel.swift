@@ -27,8 +27,20 @@ final class AppModel: ObservableObject {
     /// (e.g. when the window opens empty for a new translation).
     @Published var focusInputToken: Int = 0
 
+    // --- Vocabulary tutor: multi-turn thread + generated card ---
+    /// The follow-up thread. Turn 0 is the original translation's Q&A; later
+    /// turns are the user's follow-up questions and the model's answers.
+    @Published var turns: [ConversationTurn] = []
+    @Published var followUpText: String = ""
+    @Published var isFollowUpLoading: Bool = false
+    @Published var generatedCard: VocabCard?
+    /// Raw model reply when structured card parsing fails (shown verbatim).
+    @Published var cardRawText: String?
+
     private lazy var windowController = TranslationWindowController(model: self)
     private var task: Task<Void, Never>?
+    private var followUpTask: Task<Void, Never>?
+    private var cardTask: Task<Void, Never>?
 
     private init() {}
 
@@ -60,6 +72,8 @@ final class AppModel: ObservableObject {
     /// view to focus the input field so the user can start typing right away.
     func newTranslation() {
         task?.cancel()
+        followUpTask?.cancel()
+        cardTask?.cancel()
         inputText = ""
         output = ""
         errorText = nil
@@ -67,8 +81,18 @@ final class AppModel: ObservableObject {
         destinationOverride = nil
         destination = AppSettings.shared.defaultTarget
         isLoading = false
+        clearTutorState()
         windowController.present()
         focusInputToken &+= 1
+    }
+
+    /// Reset all follow-up/card state. Called whenever a fresh translation begins.
+    private func clearTutorState() {
+        turns = []
+        followUpText = ""
+        isFollowUpLoading = false
+        generatedCard = nil
+        cardRawText = nil
     }
 
     /// Start a local screen-area OCR flow, then reuse the normal translation
@@ -106,6 +130,9 @@ final class AppModel: ObservableObject {
     /// switch) doesn't leave a stale task running. No-op on blank input.
     func translate() {
         task?.cancel()
+        followUpTask?.cancel()
+        cardTask?.cancel()
+        clearTutorState()
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
             // Nothing to translate: clear any prior result so a stale output
@@ -163,6 +190,7 @@ final class AppModel: ObservableObject {
                         provider: settings.provider,
                         model: modelName
                     ))
+                    self?.turns.append(ConversationTurn(question: text, answer: finalOutput))
                 }
             } catch {
                 if Task.isCancelled { return }
@@ -199,6 +227,116 @@ final class AppModel: ObservableObject {
         isLoading || !output.isEmpty || errorText != nil
     }
 
+    // MARK: - Vocabulary tutor
+
+    /// Builds a ChatRequest for a follow-up/card call from current settings.
+    /// `history` and `user` are passed in so each flow controls its own context.
+    private func tutorRequest(
+        system: String,
+        user: String,
+        history: [ChatMessage],
+        settings: AppSettings
+    ) -> ChatRequest {
+        let modelName = settings.provider.isOnDevice ? "Apple On-Device" : settings.model
+        return ChatRequest(
+            baseURL: settings.resolvedBaseURL(for: settings.provider),
+            apiKey: settings.apiKey(for: settings.provider),
+            model: modelName,
+            system: system,
+            user: user,
+            thinking: settings.provider.supportsThinkingControl ? settings.thinking : .on,
+            history: history
+        )
+    }
+
+    /// Sends a follow-up question with the whole thread as context, streaming
+    /// the answer into a new trailing turn. Requires a completed translation.
+    func askFollowUp() {
+        let question = followUpText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty, !isLoading, !isFollowUpLoading, !turns.isEmpty else { return }
+
+        followUpText = ""
+        isFollowUpLoading = true
+        errorText = nil
+
+        let settings = AppSettings.shared
+        let target = destination
+        let history = ConversationHistory.messages(from: turns)
+        let request = tutorRequest(
+            system: VocabTutor.systemPrompt(target: target),
+            user: question,
+            history: history,
+            settings: settings
+        )
+        let service = ServiceFactory.make(for: settings.provider)
+        turns.append(ConversationTurn(question: question, answer: ""))
+        let turnIndex = turns.count - 1
+
+        followUpTask = Task { [weak self] in
+            do {
+                for try await delta in service.stream(request) {
+                    if Task.isCancelled { return }
+                    self?.turns[turnIndex].answer += delta
+                }
+            } catch {
+                if Task.isCancelled { return }
+                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                self?.errorText = message
+            }
+            self?.isFollowUpLoading = false
+        }
+    }
+
+    /// Generates a structured vocab card from the current thread, streaming raw
+    /// text and parsing it into `generatedCard` when done.
+    func generateCard() {
+        guard !isLoading, !isFollowUpLoading, !turns.isEmpty else { return }
+        cardTask?.cancel()
+        generatedCard = nil
+        cardRawText = ""
+        errorText = nil
+
+        let settings = AppSettings.shared
+        let target = destination
+        let source = turns.map { "\($0.question)\n\($0.answer)" }.joined(separator: "\n\n")
+        let request = tutorRequest(
+            system: "你是一个词典助手，只输出符合要求的 JSON 对象，不要解释。",
+            user: VocabTutor.cardUserPrompt(text: source, target: target),
+            history: [],
+            settings: settings
+        )
+        let service = ServiceFactory.make(for: settings.provider)
+
+        cardTask = Task { [weak self] in
+            do {
+                var raw = ""
+                for try await delta in service.stream(request) {
+                    if Task.isCancelled { return }
+                    raw += delta
+                    self?.cardRawText = raw
+                }
+                if Task.isCancelled { return }
+                self?.generatedCard = VocabCardParser.parse(raw, target: target)
+            } catch {
+                if Task.isCancelled { return }
+                let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                self?.errorText = message
+            }
+        }
+    }
+
+    /// Appends the generated card to the CSV export file. Errors stay in the UI
+    /// via `errorText` rather than being thrown into the view.
+    func addGeneratedCardToExport() {
+        guard let card = generatedCard else { return }
+        do {
+            try CardExportStore.shared.append(card)
+            errorText = nil
+        } catch {
+            errorText = "\(String(localized: "Couldn't save the card")): \(error.localizedDescription)"
+        }
+    }
+
     private func handleOCRSelection(_ result: OCRSelectionResult) async {
         switch result {
         case .cancelled:
@@ -224,11 +362,14 @@ final class AppModel: ObservableObject {
 
     private func showOCRFailure(_ error: Error) {
         task?.cancel()
+        followUpTask?.cancel()
+        cardTask?.cancel()
         inputText = ""
         output = ""
         destinationOverride = nil
         destination = ""
         isLoading = false
+        clearTutorState()
         errorText = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         if let error = error as? ScreenCaptureServiceError, error == .screenRecordingPermissionDenied {
             errorSettingsDestination = .screenRecording
