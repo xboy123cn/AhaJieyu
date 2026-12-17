@@ -17,14 +17,7 @@ struct AnthropicService: TranslationService {
                     urlRequest.setValue(request.apiKey, forHTTPHeaderField: "x-api-key")
                     urlRequest.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
                     urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                    let body: [String: Any] = [
-                        "model": request.model,
-                        "max_tokens": 4096,
-                        "system": request.system,
-                        "messages": [["role": "user", "content": request.user]],
-                        "stream": true,
-                    ]
-                    urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
+                    urlRequest.httpBody = try JSONSerialization.data(withJSONObject: anthropicRequestBody(request))
 
                     let (bytes, response) = try await URLSession.shared.bytes(for: urlRequest)
                     guard let http = response as? HTTPURLResponse else { throw TranslationError.invalidResponse }
@@ -50,6 +43,20 @@ struct AnthropicService: TranslationService {
             continuation.onTermination = { _ in task.cancel() }
         }
     }
+}
+
+/// JSON body for Anthropic `/v1/messages`. `system` is a top-level field;
+/// history + current user go in the `messages` array (no system role there).
+func anthropicRequestBody(_ request: ChatRequest) -> [String: Any] {
+    var messages = request.history.map { ["role": $0.role.rawValue, "content": $0.content] }
+    messages.append(["role": "user", "content": request.user])
+    return [
+        "model": request.model,
+        "max_tokens": 4096,
+        "system": request.system,
+        "messages": messages,
+        "stream": true,
+    ]
 }
 
 private struct StreamEvent: Decodable {
