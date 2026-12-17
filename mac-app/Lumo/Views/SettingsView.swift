@@ -56,6 +56,27 @@ struct SettingsView: View {
                 Text("Any language translates to the default target. Input already in the default target flips to the flip-back language. The translation window can change the destination for one request without changing these defaults.")
             }
 
+                Section {
+                    Picker(String(localized: "Voice"), selection: $settings.voiceOptionID) {
+                        ForEach(VoiceOption.all.filter { $0.kind == .miniMax }, id: \.id) { opt in
+                            Text(String(localized: String.LocalizationValue(opt.titleKey))).tag(opt.id)
+                        }
+                        Section(String(localized: "System voices (free · offline)")) {
+                            ForEach(VoiceOption.all.filter { $0.kind != .miniMax }, id: \.id) { opt in
+                                Text(String(localized: String.LocalizationValue(opt.titleKey))).tag(opt.id)
+                            }
+                        }
+                    }
+                    .onChange(of: settings.voiceOptionID) { _, _ in
+                        // Stop any in-flight playback when the voice changes.
+                        Speaker.shared.stop()
+                    }
+                } header: {
+                    Text("Read aloud")
+                } footer: {
+                    Text("MiniMax voices need internet and are billed per character. System voices are free and work offline. English text automatically uses an English voice.")
+                }
+
                 Section("Shortcuts") {
                 // Recording here updates the global hotkey live (AppDelegate
                 // registered the handler at launch against the same name).
