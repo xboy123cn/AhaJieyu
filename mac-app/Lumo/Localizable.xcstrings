@@ -810,6 +810,146 @@
           }
         }
       }
+    },
+    "Voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音色"
+          }
+        }
+      }
+    },
+    "System voices (free · offline)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统声（免费·离线）"
+          }
+        }
+      }
+    },
+    "Sweet female voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "甜美女声"
+          }
+        }
+      }
+    },
+    "Young male voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青年男声"
+          }
+        }
+      }
+    },
+    "Mature female voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成熟女声"
+          }
+        }
+      }
+    },
+    "Elite male voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精英男声"
+          }
+        }
+      }
+    },
+    "English female voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英文女声"
+          }
+        }
+      }
+    },
+    "Siri natural voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri 自然声"
+          }
+        }
+      }
+    },
+    "Enhanced female voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增强女声"
+          }
+        }
+      }
+    },
+    "System default": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统默认"
+          }
+        }
+      }
+    },
+    "The voice service returned no audio.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音服务未返回音频。"
+          }
+        }
+      }
+    },
+    "The voice service returned malformed audio.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音服务返回了异常音频。"
+          }
+        }
+      }
+    },
+    "Read-aloud failed; using system voice": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朗读失败，已改用系统声"
+          }
+        }
+      }
+    },
+    "MiniMax voices need internet and are billed per character. System voices are free and work offline. English text automatically uses an English voice.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MiniMax 音色需要联网并按字符计费；系统声免费且可离线使用。英文文本会自动使用英文音色。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -109,7 +109,7 @@ final class Speaker: NSObject, ObservableObject {
                 data = try await MiniMaxTTSService().synthesize(text, voiceId: voiceId, apiKey: apiKey, baseURL: baseURL)
             } catch {
                 guard token == self.playbackToken else { return }
-                self.lastError = String(localized: "朗读失败，已改用系统声") + ": \(error.localizedDescription)"
+                self.lastError = String(localized: "Read-aloud failed; using system voice") + ": \(error.localizedDescription)"
                 // Fall back to the plain system voice so the tap still reads aloud.
                 self.speakWithSystem(text, option: .systemDefault, source: source)
                 return
