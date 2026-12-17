@@ -19,6 +19,8 @@ struct TranslationView: View {
     /// scroll view. Drives the self-sizing result box and, through it, the
     /// window's grow-to-fit height.
     @State private var resultContentHeight: CGFloat = 0
+    /// Brief "saved" confirmation after adding a card to the CSV.
+    @State private var cardSaved = false
 
     init(sizing: TranslationSizing) {
         self.sizing = sizing
@@ -108,10 +110,18 @@ struct TranslationView: View {
                 speakButton(ResultSegment.spokenText(model.output), source: .result)
                 copyButton
                 Spacer()
+                // Generate a structured vocab card from the current result.
+                Button("生成卡片") { model.generateCard() }
+                    .buttonStyle(.borderless)
+                    .controlSize(.small)
+                    .disabled(cardDisabled)
+                    .help("生成单词卡 (从当前结果)")
                 if model.isLoading { ProgressView().controlSize(.small) }
             }
 
             resultArea
+            cardSection
+            followUpBar
         }
     }
 
@@ -262,13 +272,134 @@ struct TranslationView: View {
             Text("Translating…")
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+        } else if !model.turns.isEmpty {
+            // Multi-turn thread: turn 0 is the original translation, later turns
+            // are follow-ups. User turns are compact gray text; model turns keep
+            // Markdown rendering. The scroll view handles growth after many turns.
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(model.turns.enumerated()), id: \.offset) { _, turn in
+                    turnView(turn)
+                }
+                if model.isFollowUpLoading {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("Thinking…").foregroundStyle(.secondary).font(.caption)
+                    }
+                }
+            }
         } else {
             MarkdownResultText(text: model.output)
         }
     }
 
+    /// A single question/answer pair. The first turn's question is the source
+    /// text (already shown in the Original field), so it's collapsed to a small
+    /// label; follow-up questions are shown right-aligned in gray.
+    @ViewBuilder
+    private func turnView(_ turn: ConversationTurn) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !turn.question.isEmpty {
+                Text(turn.question)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if !turn.answer.isEmpty {
+                MarkdownResultText(text: turn.answer)
+            }
+        }
+    }
+
+    /// Structured card view shown after generation; falls back to raw text when
+    /// parsing fails so the model output is never silently lost.
+    @ViewBuilder
+    private var cardSection: some View {
+        if let card = model.generatedCard {
+            VStack(alignment: .leading, spacing: 6) {
+                Divider()
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(card.word).font(.headline)
+                    if !card.target.isEmpty {
+                        Text("→ \(card.target)").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                if !card.meaning.isEmpty {
+                    Text(card.meaning).textSelection(.enabled)
+                }
+                if !card.example.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(card.example).textSelection(.enabled)
+                        speakButton(card.example, source: .example)
+                    }
+                }
+                if !card.exampleTranslation.isEmpty {
+                    Text(card.exampleTranslation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                HStack(spacing: 8) {
+                    Button("加入单词卡") { model.addGeneratedCardToExport() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    if cardSaved {
+                        Text("已加入单词卡")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    }
+                }
+                .task(id: model.cardSavedToken) {
+                    guard model.cardSavedToken > 0 else { return }
+                    cardSaved = true
+                    try? await Task.sleep(for: .seconds(1.5))
+                    cardSaved = false
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if let raw = model.cardRawText, !raw.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Divider()
+                Text("卡片解析失败，原始输出：")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text(raw).font(.caption).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// Follow-up input pinned below the result. ↵ sends; ⌘↵ still runs the
+    /// main translate action (owned by the hidden keyboardShortcuts group).
+    private var followUpBar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if model.providerIsOnDevice {
+                Text("追问建议使用云端模型")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            HStack(spacing: 6) {
+                TextField("追问…", text: $model.followUpText)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { model.askFollowUp() }
+                Button {
+                    model.askFollowUp()
+                } label: {
+                    Image(systemName: "arrow.up.circle.fill")
+                }
+                .buttonStyle(IconButtonStyle())
+                .disabled(model.followUpText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                          || model.isFollowUpLoading || model.isLoading)
+                .help("发送追问 (↵)")
+            }
+        }
+    }
+
     private var translateDisabled: Bool {
         model.isLoading || model.inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var cardDisabled: Bool {
+        model.turns.isEmpty || model.isLoading || model.isFollowUpLoading || model.output.isEmpty
     }
 
     private func settingsButtonTitle(for destination: ErrorSettingsDestination) -> LocalizedStringKey {

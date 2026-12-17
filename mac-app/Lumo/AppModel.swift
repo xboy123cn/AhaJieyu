@@ -36,6 +36,8 @@ final class AppModel: ObservableObject {
     @Published var generatedCard: VocabCard?
     /// Raw model reply when structured card parsing fails (shown verbatim).
     @Published var cardRawText: String?
+    /// Brief confirmation after a card is written to the CSV.
+    @Published var cardSavedToken: Int = 0
 
     private lazy var windowController = TranslationWindowController(model: self)
     private var task: Task<Void, Never>?
@@ -227,6 +229,12 @@ final class AppModel: ObservableObject {
         isLoading || !output.isEmpty || errorText != nil
     }
 
+    /// Whether the active provider is the on-device model (used by the UI to
+    /// hint that follow-ups work better with a cloud model).
+    var providerIsOnDevice: Bool {
+        AppSettings.shared.provider.isOnDevice
+    }
+
     // MARK: - Vocabulary tutor
 
     /// Builds a ChatRequest for a follow-up/card call from current settings.
@@ -332,6 +340,7 @@ final class AppModel: ObservableObject {
         do {
             try CardExportStore.shared.append(card)
             errorText = nil
+            cardSavedToken &+= 1
         } catch {
             errorText = "\(String(localized: "Couldn't save the card")): \(error.localizedDescription)"
         }
