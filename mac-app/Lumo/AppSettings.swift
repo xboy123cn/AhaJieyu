@@ -31,6 +31,11 @@ final class AppSettings: ObservableObject {
     @Published var thinking: ThinkingMode {
         didSet { defaults.set(thinking.rawValue, forKey: Keys.thinking) }
     }
+    /// Read-aloud voice id (a `VoiceOption.id`). Defaults to the free, offline
+    /// system voice; MiniMax cloud voices are opt-in via Settings.
+    @Published var voiceOptionID: String {
+        didSet { defaults.set(voiceOptionID, forKey: Keys.voiceOption) }
+    }
     /// Flip-back language: used only when the input is already in `defaultTarget`.
     /// Storage key stays `nativeLanguage` so existing installs don't remigrate.
     @Published var fallbackLanguage: String {
@@ -48,6 +53,7 @@ final class AppSettings: ObservableObject {
         self.provider = provider
         model = defaults.string(forKey: Keys.model) ?? "deepseek-v4-flash"
         thinking = ThinkingMode(rawValue: defaults.string(forKey: Keys.thinking) ?? "") ?? .off
+        voiceOptionID = defaults.string(forKey: Keys.voiceOption) ?? "systemDefault"
         // Migrate the legacy two-way model (target per Chinese/non-Chinese
         // input) to native/target: the old "when input IS Chinese →" value is
         // the target language, the old "when input is NOT Chinese →" value is
@@ -114,6 +120,7 @@ final class AppSettings: ObservableObject {
         static let baseURL = "baseURL"
         static let model = "model"
         static let thinking = "thinking"
+        static let voiceOption = "voiceOption"
         static let nativeLanguage = "nativeLanguage"
         static let targetLanguage = "targetLanguage"
     }
