@@ -710,6 +710,106 @@
           }
         }
       }
+    },
+    "生成卡片": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成卡片"
+          }
+        }
+      }
+    },
+    "生成单词卡 (从当前结果)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成单词卡（从当前结果）"
+          }
+        }
+      }
+    },
+    "加入单词卡": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入单词卡"
+          }
+        }
+      }
+    },
+    "已加入单词卡": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入单词卡"
+          }
+        }
+      }
+    },
+    "追问…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追问…"
+          }
+        }
+      }
+    },
+    "发送追问 (↵)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送追问（↵）"
+          }
+        }
+      }
+    },
+    "追问建议使用云端模型": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追问建议使用云端模型"
+          }
+        }
+      }
+    },
+    "Thinking…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思考中…"
+          }
+        }
+      }
+    },
+    "卡片解析失败，原始输出：": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片解析失败，原始输出："
+          }
+        }
+      }
+    },
+    "Couldn't save the card": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法保存单词卡"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

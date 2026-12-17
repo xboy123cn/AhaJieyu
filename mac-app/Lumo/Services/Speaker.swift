@@ -12,7 +12,7 @@ final class Speaker: NSObject, ObservableObject {
     /// Which control started the current playback. Keyed on instead of the spoken
     /// text so the stop state stays correct even when two controls share the same
     /// text or the text changes under a running playback (e.g. streamed output).
-    enum Source: Equatable { case input, result }
+    enum Source: Equatable { case input, result, example }
 
     private let synthesizer = AVSpeechSynthesizer()
 

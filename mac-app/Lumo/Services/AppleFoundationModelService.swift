@@ -22,7 +22,7 @@ struct AppleFoundationModelService: TranslationService {
                     let options = GenerationOptions(temperature: 0.2)
 
                     var emitted = 0 // characters already yielded
-                    for try await snapshot in session.streamResponse(to: request.user, options: options) {
+                    for try await snapshot in session.streamResponse(to: appleFoundationPrompt(for: request), options: options) {
                         if Task.isCancelled { return }
                         let full = snapshot.content
                         if full.count > emitted {

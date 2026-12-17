@@ -4,12 +4,26 @@ import KeyboardShortcuts
 /// Handles the custom URL scheme. `application(_:open:)` is the most reliable
 /// hook for scheme activation in a menu-bar (LSUIElement) app.
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// When xcodebuild runs the app-hosted test bundle, it launches this app as
+    /// a test host and injects the tests. Registering global hotkeys here makes
+    /// KeyboardShortcuts prompt for the Accessibility permission, which blocks
+    /// the main thread and makes the test runner hang before it can connect.
+    /// Skip host-only setup in that case; the production app is unaffected.
+    private var isRunningAsTestHost: Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
+        if NSClassFromString("XCTest") != nil { return true }
+        if NSClassFromString("SwiftTesting") != nil { return true }
+        return false
+    }
+
     func applicationDidFinishLaunching(_: Notification) {
         if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let icon = NSImage(contentsOf: iconURL)
         {
             NSApplication.shared.applicationIconImage = icon
         }
+
+        guard !isRunningAsTestHost else { return }
 
         // Touch the singleton so Sparkle starts its scheduled background update
         // checks now, not only when the user opens the "Check for Updates…" menu item.

@@ -1,5 +1,23 @@
 import Foundation
 
+/// One turn of prior conversation. Providers that support a message array
+/// (OpenAI-compatible, Anthropic) serialize these verbatim; the on-device model
+/// folds them into a single prompt via `appleFoundationPrompt(for:)`.
+struct ChatMessage: Equatable {
+    enum Role: String { case user, assistant }
+
+    var role: Role
+    var content: String
+
+    static func user(_ content: String) -> ChatMessage {
+        .init(role: .user, content: content)
+    }
+
+    static func assistant(_ content: String) -> ChatMessage {
+        .init(role: .assistant, content: content)
+    }
+}
+
 /// A normalized chat request, independent of provider wire format.
 struct ChatRequest {
     var baseURL: String
@@ -8,6 +26,28 @@ struct ChatRequest {
     var system: String
     var user: String
     var thinking: ThinkingMode = .off
+    /// Earlier turns of the conversation, oldest first. Empty means a single
+    /// translation with no follow-up context (the default, so old callers don't
+    /// need to change).
+    var history: [ChatMessage] = []
+}
+
+/// Prompt text for the on-device Foundation Model, which has no message-array
+/// API. With no history this is just the current user text (existing behavior);
+/// with history it folds prior turns into a labeled block so the model keeps
+/// context within a single `streamResponse` call.
+func appleFoundationPrompt(for request: ChatRequest) -> String {
+    guard !request.history.isEmpty else { return request.user }
+    let prior = request.history.map { message in
+        let label = message.role == .user ? "用户" : "助手"
+        return "\(label): \(message.content)"
+    }.joined(separator: "\n")
+    return """
+    以下是之前的问答，请参考它回答最后的问题：
+    \(prior)
+
+    用户: \(request.user)
+    """
 }
 
 enum TranslationError: LocalizedError {

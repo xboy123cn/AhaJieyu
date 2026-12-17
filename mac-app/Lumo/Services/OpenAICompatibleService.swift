@@ -50,12 +50,13 @@ struct OpenAICompatibleService: TranslationService {
 /// JSON body for `/v1/chat/completions`. Off disables thinking; On omits the
 /// fields so the host keeps its default (Ollama: on for Qwen 3/3.5).
 func openAICompatibleRequestBody(_ request: ChatRequest) -> [String: Any] {
+    var messages: [[String: String]] = [["role": "system", "content": request.system]]
+    messages += request.history.map { ["role": $0.role.rawValue, "content": $0.content] }
+    messages.append(["role": "user", "content": request.user])
+
     var body: [String: Any] = [
         "model": request.model,
-        "messages": [
-            ["role": "system", "content": request.system],
-            ["role": "user", "content": request.user]
-        ],
+        "messages": messages,
         "temperature": 0.2,
         "stream": true
     ]
