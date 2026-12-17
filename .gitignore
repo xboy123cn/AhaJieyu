@@ -28,6 +28,10 @@ xcuserdata/
 *.swp
 *~
 
+# Local agent workspaces
+.worktrees/
+.superpowers/
+
 # Secrets / local config (never commit API keys)
 *.local
 .env
