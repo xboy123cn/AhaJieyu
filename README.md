@@ -64,6 +64,8 @@ bash tools/verify.sh      # 逻辑断言
 
 ## 模型与 API 配置
 
+> **需自行接入 API**：本项目不内置任何账号或 API Key，下载后需自己在设置里填服务商的 Key（大部分按量计费）。想零成本使用可选 **Ollama** 或 **Apple 本机模型**，无需 Key、无需联网。
+
 点菜单栏图标 →「设置…」选择 **Provider** 并填写。各服务独立保存，互不干扰。
 
 | 服务 | Base URL | 模型示例 | Key |
@@ -80,7 +82,7 @@ bash tools/verify.sh      # 逻辑断言
 
 **常用设置**：默认 / 回译目标语言、追问回答语言（中文 / 目标外语）、复制即翻译开关、朗读音色、解语历史保留、CSV 路径、全局快捷键、应用内更新。
 
-> Key 以明文存于本机 `UserDefaults`（ad-hoc 签名无法用 Keychain 免弹窗），不会写入 CSV，请勿公开含真实 Key 的配置截图。
+> **关于 Key 的存储**：Key 以**明文**保存在本机 `UserDefaults`（`~/Library/Preferences/com.aha.jieyu.dev.plist`）。因为应用是 ad-hoc 签名、没有稳定的代码身份，Keychain 每次重编译都会弹授权框，所以用明文做了取舍——即便改用 Keychain，ad-hoc 下也无法真正阻止同机其他进程读取。Key 不会写入导出的 CSV、不会上传、不进代码仓库；但同机进程与备份可能读到，请勿公开含真实 Key 的配置截图。**建议用专用、限额度、可随时撤销的 Key**。
 
 ---
 
