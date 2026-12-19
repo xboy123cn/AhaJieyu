@@ -1,0 +1,340 @@
+import AppKit
+import KeyboardShortcuts
+import SwiftUI
+
+struct SettingsView: View {
+    @ObservedObject private var settings = AppSettings.shared
+    @EnvironmentObject private var model: AppModel
+    @State private var apiKey: String = ""
+    @State private var dataNote: String = ""
+    @State private var isLoadingVoices = false
+    @State private var voiceNote: String = ""
+    @State private var showClearHistoryConfirm = false
+
+    var body: some View {
+        ScrollView {
+            Form {
+                Section("Provider") {
+                    Picker("Provider", selection: $settings.provider) {
+                        ForEach(Provider.allCases) { provider in
+                            Text(provider.title).tag(provider)
+                        }
+                    }
+                    .onChange(of: settings.provider) { _, newValue in
+                        apiKey = settings.apiKey(for: newValue)
+                    }
+
+                    if settings.provider.isOnDevice {
+                        onDeviceStatusRow()
+                    } else {
+                        if !settings.provider.isKeyFree {
+                            SecureField("API Key", text: $apiKey)
+                                .onChange(of: apiKey) { _, newValue in
+                                    settings.setAPIKey(newValue, for: settings.provider)
+                                }
+                        }
+
+                        TextField("Base URL", text: $settings.baseURL,
+                                  prompt: Text(settings.provider.defaultBaseURL))
+                        TextField("Model", text: $settings.model,
+                                  prompt: Text(settings.provider == .ollama ? "qwen3:8b"
+                                               : settings.provider == .dashScope ? "qwen-plus"
+                                               : "deepseek-v4-flash"))
+
+                        if settings.provider == .dashScope {
+                            Text("阿里云百炼：翻译用上方的 OpenAI Compatible 地址（兼容模式）。推荐模型 qwen-plus；专门的翻译模型 qwen-mt-plus 更快更准。语音朗读在下方音色里选「阿里云百炼 CosyVoice」即可。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        if settings.provider.supportsThinkingControl {
+                            Picker("Thinking", selection: $settings.thinking) {
+                                ForEach(ThinkingMode.allCases) { mode in
+                                    Text(mode.title).tag(mode)
+                                }
+                            }
+                            .help(String(localized: "Off disables thinking for Qwen and Ollama hybrid models. Ignored by models that don't support it."))
+                        }
+
+                        if settings.provider == .ollama {
+                            Text("Ollama 在本机运行，无需 API Key。先用 `ollama pull qwen3:8b` 安装模型，再在上方填入它的准确名称。翻译、追问、造句都可用；朗读走本机系统语音（若配置了 MiniMax 也可用在线朗读）。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                Section {
+                    LanguageField(title: "Default target", value: $settings.defaultTarget)
+                    LanguageField(title: "Flip-back language", value: $settings.fallbackLanguage)
+                } header: {
+                    Text("Language (translate mode)")
+                } footer: {
+                    Text("Any language translates to the default target. Input already in the default target flips to the flip-back language. The translation window can change the destination for one request without changing these defaults.")
+                }
+
+                Section {
+                    Toggle("复制即翻译", isOn: $settings.selectionWatchEnabled)
+                        .onChange(of: settings.selectionWatchEnabled) { _, enabled in
+                            if !enabled { SelectionMonitor.shared.stop() }
+                        }
+                } header: {
+                    Text("复制即翻译")
+                } footer: {
+                    Text("翻译窗口打开时，在其他应用里选中文字并按「复制」，内容会自动填入翻译框并立刻翻译。只是选中不复制不会有任何动作；关闭窗口后此功能停止。不需要辅助功能权限。")
+                        .font(.caption)
+                }
+
+                Section {
+                    Picker("追问回答语言", selection: $settings.followUpAnswerLanguage) {
+                        ForEach(FollowUpAnswerLanguage.allCases) { lang in
+                            Text(lang.title).tag(lang)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("追问回答语言")
+                } footer: {
+                    Text("「总是用中文回答」便于理解；「用对应语言回答」用当前目标外语回答，更适合沉浸式学习。追问里生成的每个句子旁都有朗读按钮。")
+                        .font(.caption)
+                }
+
+                Section {
+                    Stepper(value: $settings.historyKeepCount, in: 0...100_000, step: 10) {
+                        HStack {
+                            Text("保留最近条数")
+                            Spacer()
+                            Text(settings.historyKeepCount == 0 ? "不限" : "\(settings.historyKeepCount) 条")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Stepper(value: $settings.historyKeepDays, in: 0...3650, step: 1) {
+                        HStack {
+                            Text("保留最近天数")
+                            Spacer()
+                            Text(settings.historyKeepDays == 0 ? "不限" : "\(settings.historyKeepDays) 天")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Button(role: .destructive) {
+                        showClearHistoryConfirm = true
+                    } label: {
+                        Text("一键清空解语历史")
+                    }
+                    .confirmationDialog("清空全部解语历史？", isPresented: $showClearHistoryConfirm) {
+                        Button("清空全部", role: .destructive) {
+                            HistoryStore.shared.clearAll()
+                            note("解语历史已清空")
+                        }
+                        Button("取消", role: .cancel) {}
+                    } message: {
+                        Text("这会删除所有解语历史记录，无法撤销。助记卡和剪贴板不受影响。")
+                    }
+                } header: {
+                    Text("解语历史")
+                } footer: {
+                    Text("超过条数或天数上限的旧记录会自动删除；两项都填 0 表示永久保存。修改后立刻生效。清空需要确认。")
+                        .font(.caption)
+                }
+
+                Section {
+                    Picker(String(localized: "Voice"), selection: $settings.voiceOptionID) {
+                        ForEach(VoiceOption.all.filter { $0.kind == .miniMax }, id: \.id) { opt in
+                            Text(String(localized: String.LocalizationValue(opt.titleKey))).tag(opt.id)
+                        }
+                        Section(String(localized: "Alibaba Cloud voices")) {
+                            ForEach(VoiceOption.all.filter { $0.kind == .dashScope }, id: \.id) { opt in
+                                Text(String(localized: String.LocalizationValue(opt.titleKey))).tag(opt.id)
+                            }
+                        }
+                        if !settings.customVoices.isEmpty {
+                            Section(String(localized: "Loaded from MiniMax API")) {
+                                ForEach(settings.customVoices, id: \.id) { opt in
+                                    Text(opt.title).tag(opt.id)
+                                }
+                            }
+                        }
+                        Section(String(localized: "System voices (free · offline)")) {
+                            ForEach(VoiceOption.all.filter { $0.kind != .miniMax }, id: \.id) { opt in
+                                Text(String(localized: String.LocalizationValue(opt.titleKey))).tag(opt.id)
+                            }
+                        }
+                    }
+                    .onChange(of: settings.voiceOptionID) { _, _ in
+                        Speaker.shared.stop()
+                    }
+
+                    HStack(spacing: 8) {
+                        Button {
+                            Task { await loadVoices() }
+                        } label: {
+                            if isLoadingVoices {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Text(String(localized: "Load voices from API"))
+                            }
+                        }
+                        .controlSize(.small)
+                        .disabled(isLoadingVoices)
+                        if !settings.customVoices.isEmpty {
+                            Button(String(localized: "Clear loaded voices")) {
+                                settings.customVoices = []
+                                if !VoiceOption.all.contains(where: { $0.id == settings.voiceOptionID }) {
+                                    settings.voiceOptionID = "systemDefault"
+                                }
+                                Speaker.shared.stop()
+                            }
+                            .controlSize(.small)
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    if !voiceNote.isEmpty {
+                        Text(voiceNote).font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text(String(localized: "Read aloud"))
+                } footer: {
+                    Text(String(localized: "朗读说明：原文、译文、例句和造句旁各有两个朗读按钮。「本机喇叭」用系统语音，离线免费；「在线喇叭」用真人语音，按字符计费，选 MiniMax 音色读 MiniMax、选阿里云音色读阿里云。在线朗读仅当对应服务支持语音且填了 Key 时才生效，失败会自动改用本机语音。同一句重复点会播放缓存，不会重复计费。点「从 API 加载音色」可把 MiniMax 账号里的全部音色拉进来；阿里云音色请直接选「阿里云百炼」分组。"))
+                }
+
+                Section {
+                    csvPathRow(title: String(localized: "Vocabulary CSV"),
+                               path: $settings.cardsCSVPath,
+                               kind: .cards)
+                    csvPathRow(title: String(localized: "Clipboard CSV"),
+                               path: $settings.clipboardCSVPath,
+                               kind: .clipboard)
+                    if !dataNote.isEmpty {
+                        Text(dataNote).font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("CSV files")
+                } footer: {
+                    Text("Leave a path empty to use the default file under Application Support. Choose a path to store the CSV in iCloud Drive or another folder. Import replaces the current file; export writes a copy.")
+                }
+
+                Section("Shortcuts") {
+                    KeyboardShortcuts.Recorder(String(localized: "New Translation…"), name: .newTranslation)
+                    KeyboardShortcuts.Recorder(String(localized: "OCR Screen Text…"), name: .ocrScreenText)
+                }
+            }
+            .formStyle(.grouped)
+            .frame(width: 460)
+        }
+        .frame(width: 460, height: 520)
+        .environmentObject(model)
+        .onAppear {
+            apiKey = settings.apiKey(for: settings.provider)
+        }
+    }
+
+    @ViewBuilder
+    private func csvPathRow(title: String, path: Binding<String>, kind: CSVKind) -> some View {
+        HStack(spacing: 6) {
+            TextField(title, text: path)
+                .textFieldStyle(.roundedBorder)
+                .help(title)
+            Button("⋯") { choosePath(kind: kind, binding: path) }
+                .buttonStyle(.borderless)
+                .help(String(localized: "Choose file"))
+        }
+        HStack(spacing: 6) {
+            Button(String(localized: "Import…")) { importCSV(kind: kind) }
+                .controlSize(.small)
+            Button(String(localized: "Export…")) { exportCSV(kind: kind) }
+                .controlSize(.small)
+            Spacer()
+            Button(String(localized: "Reset path")) {
+                path.wrappedValue = ""
+                note(String(localized: "Using default path"))
+            }
+            .controlSize(.small)
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func choosePath(kind: CSVKind, binding: Binding<String>) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.commaSeparatedText, .plainText, .data]
+        panel.nameFieldStringValue = kind == .cards ? "vocab-cards.csv" : "clipboard-phrases.csv"
+        if panel.runModal() == .OK, let url = panel.url {
+            binding.wrappedValue = url.path
+            note(String(localized: "Path saved"))
+        }
+    }
+
+    private func importCSV(kind: CSVKind) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.commaSeparatedText, .plainText, .data]
+        if panel.runModal() == .OK, let url = panel.url {
+            let added = model.importCSV(from: url, kind: kind)
+            note("已合并导入，新增 \(added) 条（原有数据保留）")
+        }
+    }
+
+    private func exportCSV(kind: CSVKind) {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = kind == .cards ? "vocab-cards.csv" : "clipboard-phrases.csv"
+        panel.allowedContentTypes = [.commaSeparatedText]
+        if panel.runModal() == .OK, let url = panel.url {
+            model.exportCSV(to: url, kind: kind)
+            note(String(localized: "Exported"))
+        }
+    }
+
+    private func note(_ text: String) {
+        dataNote = text
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if dataNote == text { dataNote = "" }
+        }
+    }
+
+    /// Pull the account's full voice list from MiniMax `/v1/get_voice` and store
+    /// it so every voice shows up in the picker (not just the 5 built-ins).
+    private func loadVoices() async {
+        let key = settings.apiKey(for: .openAICompatible)
+        let base = settings.resolvedBaseURL(for: .openAICompatible)
+        guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            noteVoice(String(localized: "请先在上方 OpenAI Compatible 里填 MiniMax API Key"))
+            return
+        }
+        isLoadingVoices = true
+        defer { isLoadingVoices = false }
+        do {
+            let voices = try await MiniMaxVoiceService().fetch(apiKey: key, baseURL: base)
+            guard !voices.isEmpty else {
+                noteVoice(String(localized: "没有返回可用音色"))
+                return
+            }
+            settings.customVoices = voices.map {
+                VoiceOption.fromMiniMaxVoice(id: $0.voiceID, name: $0.voiceName, language: $0.language)
+            }
+            noteVoice("\(String(localized: "已加载")) \(voices.count) \(String(localized: "个音色"))")
+        } catch {
+            noteVoice("\(String(localized: "加载失败")): \(error.localizedDescription)")
+        }
+    }
+
+    private func noteVoice(_ text: String) {
+        voiceNote = text
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            if voiceNote == text { voiceNote = "" }
+        }
+    }
+
+    @ViewBuilder
+    private func onDeviceStatusRow() -> some View {
+        let status = AppleFoundationModelService.availabilityStatus()
+        Label(status.message, systemImage: status.ok ? "checkmark.circle" : "exclamationmark.triangle")
+            .foregroundStyle(status.ok ? Color.green : Color.orange)
+            .font(.callout)
+    }
+}

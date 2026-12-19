@@ -9,8 +9,8 @@ ARGS=(
   -IDEPackageSupportDisablePluginExecutionSandbox=1
   OTHER_SWIFT_FLAGS='$(inherited) -disable-sandbox'
   ENABLE_USER_SCRIPT_SANDBOXING=NO
-  -project Lumo.xcodeproj
-  -scheme Lumo
+  -project AhaJieyu.xcodeproj
+  -scheme AhaJieyu
   -configuration Debug
   -destination 'platform=macOS'
   -derivedDataPath "$PWD/build"

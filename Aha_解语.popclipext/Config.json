@@ -1,0 +1,38 @@
+{
+  "identifier": "com.aha.jieyu.popclip",
+  "name": "Aha_解语",
+  "description": {
+    "en": "Hand selected text to Aha_解语.app to translate, polish, or explain. Provider, API key, model, and language are all configured in the app's settings.",
+    "zh-Hans": "把选中文字交给 Aha_解语.app 处理（翻译 / 润色 / 解惑）。Provider、API Key、模型、语言都在 app 的设置里配置。"
+  },
+  "keywords": "translate polish explain summarize translation llm vocabulary 助记卡 生词本 翻译 润色 解惑 总结 翻訳 要約 번역 요약",
+  "popclipVersion": 4578,
+  "macosVersion": "26.0",
+  "app": {
+    "name": "Aha_解语",
+    "checkInstalled": true,
+    "bundleIdentifiers": [
+      "com.aha.jieyu",
+      "com.aha.jieyu.dev",
+      "com.iuhoay.lumo",
+      "com.iuhoay.lumo.dev"
+    ]
+  },
+  "icon": "symbol:character.bubble",
+  "module": "translate.js",
+  "options": [
+    {
+      "identifier": "scheme",
+      "label": {
+        "en": "App URL Scheme",
+        "zh-Hans": "应用 URL Scheme"
+      },
+      "type": "string",
+      "defaultValue": "aha",
+      "description": {
+        "en": "Launch which build: 'aha' for the release app, 'aha-dev' for the dev build.",
+        "zh-Hans": "启动哪个版本：'aha' 为正式版，'aha-dev' 为开发版。"
+      }
+    }
+  ]
+}

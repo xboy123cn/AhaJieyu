@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT_DIR="$ROOT_DIR/mac-app"
-SAMPLE_DIR="$ROOT_DIR/mac-app/LumoTests/Fixtures/OCRSamples"
+SAMPLE_DIR="$ROOT_DIR/mac-app/AhaJieyuTests/Fixtures/OCRSamples"
 OUTPUT_DIR="$PROJECT_DIR/build/ocr-eval"
 STRICT=0
 
@@ -11,7 +11,7 @@ usage() {
   cat >&2 <<USAGE
 usage: $0 [--samples DIR] [--output DIR] [--strict]
 
-Runs Lumo's OCRService against real screenshot fixtures.
+Runs Aha_解语's OCRService against real screenshot fixtures.
 
 Each sample is:
   name.png
@@ -68,12 +68,12 @@ TEST_RUNNER_LUMO_OCR_EVAL_SAMPLES="$SAMPLE_DIR" \
 TEST_RUNNER_LUMO_OCR_EVAL_OUTPUT="$OUTPUT_DIR" \
 TEST_RUNNER_LUMO_OCR_EVAL_STRICT="$STRICT" \
 xcodebuild \
-  -project "$PROJECT_DIR/Lumo.xcodeproj" \
-  -scheme Lumo \
+  -project "$PROJECT_DIR/AhaJieyu.xcodeproj" \
+  -scheme AhaJieyu \
   -configuration Debug \
   -derivedDataPath "$PROJECT_DIR/build/DerivedData" \
   test \
-  -only-testing:LumoTests/OCRSampleEvaluationTests
+  -only-testing:AhaJieyuTests/OCRSampleEvaluationTests
 
 echo
 echo "OCR evaluation report:"

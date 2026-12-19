@@ -2,7 +2,7 @@
 set -euo pipefail
 
 MODE="${1:-run}"
-APP_NAME="Lumo Dev"
+APP_NAME="Aha_解语 Dev"
 BUNDLE_ID="com.iuhoay.lumo.dev"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,7 +15,7 @@ DERIVED_APP_BUNDLE="$BUILD_DIR/DerivedData/Build/Products/Debug/$APP_NAME.app"
 pkill -x "$APP_NAME" >/dev/null 2>&1 || true
 
 remove_duplicate_dev_app() {
-  # Tests build a second "Lumo Dev.app" under build/DerivedData. Keeping two
+  # Tests build a second "Aha_解语 Dev.app" under build/DerivedData. Keeping two
   # bundles with the same name and bundle id makes macOS Screen Recording
   # permissions easy to grant to the wrong path, so dev runs keep only the
   # stable SYMROOT app bundle.
@@ -31,8 +31,8 @@ reset_screen_capture_permission() {
 remove_duplicate_dev_app
 
 xcodebuild \
-  -project "$PROJECT_DIR/Lumo.xcodeproj" \
-  -scheme Lumo \
+  -project "$PROJECT_DIR/AhaJieyu.xcodeproj" \
+  -scheme AhaJieyu \
   -configuration Debug \
   SYMROOT="$BUILD_DIR" \
   build

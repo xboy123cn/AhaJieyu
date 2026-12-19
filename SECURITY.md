@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are handled on the latest released version of Lumo.
+Security fixes are handled on the latest released version of Aha_解语.
 
 ## Reporting a vulnerability
 
@@ -11,7 +11,7 @@ maintainer at the contact address listed on the GitHub profile instead.
 
 Include:
 
-- Lumo version
+- Aha_解语 version
 - macOS version
 - Steps to reproduce
 - Any relevant logs or screenshots
@@ -20,14 +20,14 @@ Do not include API keys or other secrets in the report.
 
 ## API key storage
 
-Lumo is currently distributed as an unsigned app. Because unsigned macOS apps do
-not have a stable code identity for Keychain access prompts, Lumo stores provider
+Aha_解语 is currently distributed as an unsigned app. Because unsigned macOS apps do
+not have a stable code identity for Keychain access prompts, Aha_解语 stores provider
 API keys in its own `UserDefaults` instead of Keychain.
 
 This means provider keys are stored locally in plaintext for the current macOS
-user account. The key is not stored in the PopClip extension, and Lumo does not
+user account. The key is not stored in the PopClip extension, and Aha_解语 does not
 send it anywhere except to the configured provider endpoint when making model
 requests.
 
-Use a provider key scoped for Lumo, rotate it if needed, and avoid using a key
+Use a provider key scoped for Aha_解语, rotate it if needed, and avoid using a key
 with broader account privileges than necessary.

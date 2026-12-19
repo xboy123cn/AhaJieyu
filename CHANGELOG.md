@@ -1,11 +1,41 @@
 # Changelog
 
-All notable changes to Lumo are documented here.
+All notable changes to Aha_解语 (forked from [iuhoay/lumo](https://github.com/iuhoay/lumo)) are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-19
+
+First release of the Aha_解语 fork — a local-first macOS menu-bar language
+learning assistant built on top of Lumo.
+
+### Added
+
+- Three-pane floating window: 解语 / 助记卡 / 剪贴板, switched with ⌘1/⌘2/⌘3.
+- 解惑 mode: model-synthesized explanation plus verifiable excerpts and permanent
+  links from Wikipedia, Wiktionary, and 萌典, rendered as separate source cards.
+- Copy-to-translate: copy selected text while the window is open to translate it
+  instantly, with no Accessibility permission required.
+- Local screen-area OCR via macOS Vision.
+- Follow-up Q&A with a configurable answer language (Chinese or target language),
+  per-sentence read-aloud, and sentence making with translation + usage notes.
+- 助记卡 with 生词本 / 概念 categories, incremental CSV import/export, and
+  one-tap save from both translation and 解惑 results.
+- Dual-engine read-aloud (free offline system voices + MiniMax / Alibaba Cloud
+  online voices) with per-sentence speakers and playback caching.
+- Translation history retention (keep newest N / last N days) and one-tap clear.
+- Six provider options including DeepSeek / MiniMax OpenAI-compatible endpoints,
+  Alibaba Bailian, local Ollama, and Apple on-device models.
+- Chinese README with install, usage, development, and open-source release guide.
+
+### Changed
+
+- Renamed the app, bundle id (`com.aha.jieyu` / `com.aha.jieyu.dev`), URL scheme
+  (`aha://` / `aha-dev://`), icon, and copyright to Aha_解语 / Created by Leo;
+  upstream MIT attribution preserved.
 
 ## [0.2.4] - 2026-10-10
 

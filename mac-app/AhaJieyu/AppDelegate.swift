@@ -1,0 +1,69 @@
+import AppKit
+import KeyboardShortcuts
+
+/// Handles the custom URL scheme. `application(_:open:)` is the most reliable
+/// hook for scheme activation in a menu-bar (LSUIElement) app.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// When xcodebuild runs the app-hosted test bundle, it launches this app as
+    /// a test host and injects the tests. Registering global hotkeys here makes
+    /// KeyboardShortcuts prompt for the Accessibility permission, which blocks
+    /// the main thread and makes the test runner hang before it can connect.
+    /// Skip host-only setup in that case; the production app is unaffected.
+    private var isRunningAsTestHost: Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
+        if NSClassFromString("XCTest") != nil { return true }
+        if NSClassFromString("SwiftTesting") != nil { return true }
+        return false
+    }
+
+    func applicationDidFinishLaunching(_: Notification) {
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: iconURL)
+        {
+            NSApplication.shared.applicationIconImage = icon
+        }
+
+        guard !isRunningAsTestHost else { return }
+
+        // One-time migration from the upstream bundle id: force settings init
+        // so keys/preferences carry over before the first request, and copy the
+        // default CSV files even if their panes haven't been opened yet.
+        MainActor.assumeIsolated {
+            _ = AppSettings.shared
+            // Opens the new store and imports legacy history rows at launch,
+            // rather than waiting for the first translation.
+            _ = HistoryStore.shared
+        }
+        LegacyDataMigration.migrateDefaultCSV(named: "vocab-cards.csv")
+        LegacyDataMigration.migrateDefaultCSV(named: "clipboard-phrases.csv")
+
+        // Touch the singleton so Sparkle starts its scheduled background update
+        // checks now, not only when the user opens the "Check for Updates…" menu item.
+        _ = UpdaterController.shared
+
+        // Global hotkey for "New Translation…". The handler runs on the main
+        // thread; assumeIsolated lets us call into the @MainActor AppModel without
+        // hopping a runloop (so the window appears on the same keypress).
+        KeyboardShortcuts.onKeyUp(for: .newTranslation) {
+            MainActor.assumeIsolated {
+                AppModel.shared.newTranslation()
+            }
+        }
+
+        KeyboardShortcuts.onKeyUp(for: .ocrScreenText) {
+            MainActor.assumeIsolated {
+                AppModel.shared.captureScreenText()
+            }
+        }
+    }
+
+    func application(_: NSApplication, open urls: [URL]) {
+        let clipboard = NSPasteboard.general.string(forType: .string)
+        for url in urls {
+            if let request = URLRouter.parse(url, clipboard: clipboard) {
+                AppModel.shared.handle(request)
+                break
+            }
+        }
+    }
+}
