@@ -1,18 +1,18 @@
-<p align="center">
-  <img src="assets/banner.png" alt="Aha_解语 — macOS 菜单栏翻译与语言学习助手" width="100%">
+<p align="center">  
+  <img src="assets/banner.png" alt="Aha_解语 — macOS 菜单栏AI语言学习助手" width="100%">  
 </p>
 
 <h1 align="center">Aha_解语 for macOS</h1>
 
-<p align="center">
-  AI 时代的菜单栏语言助手：复制即译、大模型解惑可溯源、逐句朗读，把外文词句沉淀成助记卡。
+<p align="center">  
+  AI 时代的菜单栏语言助手：复制即译、大模型解惑可溯源、逐句朗读，把外文词句沉淀成助记卡。  
 </p>
 
-<p align="center">
-  [<img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT">](LICENSE)
-  <img src="https://img.shields.io/badge/macOS-26%2B-lightgrey.svg" alt="macOS 26+">
-  <img src="https://img.shields.io/badge/Swift-6-orange.svg" alt="Swift 6">
-  <img src="https://img.shields.io/badge/AI-LLM%20powered-purple.svg" alt="LLM powered">
+<p align="center">  
+  [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)  
+  <img src="https://img.shields.io/badge/macOS-26%2B-lightgrey.svg" alt="macOS 26+">  
+  <img src="https://img.shields.io/badge/Swift-5-orange.svg" alt="Swift 5">  
+  <img src="https://img.shields.io/badge/AI-LLM%20powered-purple.svg" alt="LLM powered">  
 </p>
 
 ---
@@ -29,15 +29,15 @@
 
 ## 软件截图
 
-<p align="center"><img src="assets/screenshot-translate.png" alt="解语界面" width="560"></p>
-<p align="center"><img src="assets/screenshot-cards.png" alt="助记卡界面" width="560"></p>
+<p align="center"><img src="assets/screenshot-translate.png" alt="解语界面" width="560"></p>  
+<p align="center"><img src="assets/screenshot-cards.png" alt="助记卡界面" width="560"></p>  
 <p align="center"><img src="assets/demo.gif" alt="操作演示 GIF" width="600"></p>
 
 ---
 
 ## 安装
 
-**Release 下载**：从 [Releases](../../releases/latest) 下载 `Aha_解语.zip`，解压后把 App 移到 `/Applications`。
+**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `Aha_解语.zip`，解压后把 App 移到 `/Applications`。
 
 **首次启动**：ad-hoc 签名未公证，先执行一次去掉 quarantine 标记：
 
@@ -51,8 +51,8 @@ OCR 首次使用会主动弹「屏幕录制」授权框，允许后**完全退�
 
 ```sh
 brew install xcodegen
-git clone <仓库地址>.git && cd Aha_解语/mac-app
-xcodegen generate && open Aha_解语.xcodeproj
+git clone https://github.com/xboy123cn/AhaJieyu.git && cd AhaJieyu/mac-app
+xcodegen generate && open AhaJieyu.xcodeproj
 ```
 
 ```sh
@@ -68,15 +68,15 @@ bash tools/verify.sh      # 逻辑断言
 
 点菜单栏图标 →「设置…」选择 **Provider** 并填写。各服务独立保存，互不干扰。
 
-| 服务 | Base URL | 模型示例 | Key |
-| --- | --- | --- | --- |
-| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` | 需要 |
-| Anthropic | 默认 | `claude-3-5-sonnet-latest` | 需要 |
-| OpenAI Compatible | `https://api.deepseek.com` | `deepseek-v4-flash`（默认） | 需要 |
-| MiniMax 国内 | `https://api.minimax.cn` | 按订阅实际可用模型填 | 需要 |
-| 阿里云百炼 | DashScope 兼容端点 | `qwen-plus` | 需要 |
-| Ollama | `http://localhost:11434/v1` | `qwen3:8b` | 不需要 |
-| Apple 本机模型 | — | 设备端自动 | 不需要 |
+| 服务                | Base URL                    | 模型示例                       | Key |
+| ----------------- | --------------------------- | -------------------------- | --- |
+| OpenAI            | `https://api.openai.com/v1` | `gpt-4o-mini`              | 需要  |
+| Anthropic         | 默认                          | `claude-3-5-sonnet-latest` | 需要  |
+| OpenAI Compatible | `https://api.deepseek.com`  | `deepseek-v4-flash`（默认）    | 需要  |
+| MiniMax 国内        | `https://api.minimax.cn`    | 按订阅实际可用模型填                 | 需要  |
+| 阿里云百炼             | DashScope 兼容端点              | `qwen-plus`                | 需要  |
+| Ollama            | `http://localhost:11434/v1` | `qwen3:8b`                 | 不需要 |
+| Apple 本机模型        | —                           | 设备端自动                      | 不需要 |
 
 **在线语音**：要用真人音色，在设置里填 MiniMax 或阿里云百炼的 Key（可复用模型服务的），再到音色列表选择。本机语音无需配置、离线可用。
 
@@ -97,6 +97,6 @@ bash tools/verify.sh      # 逻辑断言
 
 ## 开源协议与致谢
 
-[MIT License](LICENSE) © 2026 iuhoay · Aha_解语 contributors (Created by Leo)
+[MIT License](LICENSE) © 2026 Aha (解语) · Created by Leo，基于 [iuhoay/lumo](https://github.com/iuhoay/lumo) 的 MIT 许可继续开发。
 
-fork 自 [**iuhoay/lumo**](https://github.com/iuhoay/lumo)，感谢原作者打下扎实的原生 macOS 基础与流式体验。另感谢 [Sparkle](https://sparkle-project.org)、[KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts)、[XcodeGen](https://github.com/yonaskolb/XcodeGen)，以及解惑来源 [维基百科 / 维基词典](https://www.wikimedia.org) 与 [萌典](https://www.moedict.tw)。
+感谢原作者打下扎实的原生 macOS 基础与流式体验。另感谢 [Sparkle](https://sparkle-project.org)、[KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts)、[XcodeGen](https://github.com/yonaskolb/XcodeGen)，以及解惑来源 [维基百科 / 维基词典](https://www.wikimedia.org) 与 [萌典](https://www.moedict.tw)。

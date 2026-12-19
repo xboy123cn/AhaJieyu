@@ -21,7 +21,7 @@ SPARKLE_VERSION="${SPARKLE_VERSION:-2.9.2}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MAC_APP_DIR="$ROOT/mac-app"
 # Auto-provided in CI; defaulted so the appcast/publish steps can be run locally.
-GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-iuhoay/lumo}"
+GITHUB_REPOSITORY="${GITHUB_REPOSITORY:-xboy123cn/AhaJieyu}"
 
 build() {
   cd "$MAC_APP_DIR"

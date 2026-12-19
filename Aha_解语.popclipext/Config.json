@@ -13,9 +13,7 @@
     "checkInstalled": true,
     "bundleIdentifiers": [
       "com.aha.jieyu",
-      "com.aha.jieyu.dev",
-      "com.iuhoay.lumo",
-      "com.iuhoay.lumo.dev"
+      "com.aha.jieyu.dev"
     ]
   },
   "icon": "symbol:character.bubble",

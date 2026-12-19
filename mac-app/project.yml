@@ -71,7 +71,7 @@ targets:
         # Build settings below are substituted by Xcode at "Process Info.plist".
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
         CFBundleName: $(PRODUCT_NAME)
-        CFBundleShortVersionString: "0.2.4"
+        CFBundleShortVersionString: "1.0.0"
         # Localizations the app ships. The UI is authored in English (base) and
         # translated via AhaJieyu/Localizable.xcstrings; the system picks the user's
         # preferred match at runtime (falls back to English).
@@ -83,10 +83,9 @@ targets:
         # looked like the same build. Now driven by CURRENT_PROJECT_VERSION, which
         # CI sets to the monotonic git commit count.
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Sparkle auto-update wiring.
-        # SUFeedURL: intentionally unset until the fork's GitHub repo is live,
-        # otherwise the app would update back to the upstream Lumo build.
-        # SUFeedURL: https://YOUR-REPO/releases/latest/download/appcast.xml
+        # Sparkle auto-update wiring. The feed is published by bin/release appcast
+        # on each vX.Y.Z tag; it needs the SPARKLE_PRIVATE_KEY CI secret.
+        SUFeedURL: https://github.com/xboy123cn/AhaJieyu/releases/latest/download/appcast.xml
         SUPublicEDKey: 8IOxh9WdmEteI3C2lgiTGpoC6yVo26CWF8pNgn5kaQg=
         SUEnableAutomaticChecks: false
         NSHumanReadableCopyright: "© 2026 Aha (解语) · Created by Leo"

@@ -211,7 +211,9 @@ learning assistant built on top of Lumo.
   - **Native menu-bar app** (`mac-app/`) — talks to the LLM provider, streams
     the result into a window, keeps a history, and can read it aloud.
 
-[Unreleased]: https://github.com/iuhoay/lumo/compare/v0.1.9...HEAD
+[Unreleased]: https://github.com/xboy123cn/AhaJieyu/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/xboy123cn/AhaJieyu/releases/tag/v1.0.0
+[0.2.4]: https://github.com/iuhoay/lumo/releases/tag/v0.2.4
 [0.1.9]: https://github.com/iuhoay/lumo/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/iuhoay/lumo/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/iuhoay/lumo/compare/v0.1.6...v0.1.7

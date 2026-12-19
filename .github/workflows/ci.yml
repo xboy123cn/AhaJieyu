@@ -19,6 +19,6 @@ jobs:
           # Ad-hoc signing only (matches the release build); no Developer ID or
           # notarization. CODE_SIGNING_ALLOWED=YES so Xcode signs the embedded
           # Sparkle.framework inside-out during the build.
-          xcodebuild test -project Lumo.xcodeproj -scheme Lumo \
+          xcodebuild test -project AhaJieyu.xcodeproj -scheme AhaJieyu \
             -destination 'platform=macOS' -configuration Debug \
             CODE_SIGNING_ALLOWED=YES

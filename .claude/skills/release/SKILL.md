@@ -1,10 +1,10 @@
 ---
 name: release
-description: Cut a Lumo release — bump the version in mac-app/project.yml (both places), roll CHANGELOG.md [Unreleased] into a dated section, commit, tag vX.Y.Z, and push to trigger the GitHub Actions release pipeline. Use when asked to "release", "cut a release", or "ship vX.Y.Z".
+description: Cut an Aha_解语 release — bump the version in mac-app/project.yml (both places), roll CHANGELOG.md [Unreleased] into a dated section, commit, tag vX.Y.Z, and push to trigger the GitHub Actions release pipeline. Use when asked to "release", "cut a release", or "ship vX.Y.Z".
 disable-model-invocation: true
 ---
 
-# Cut a Lumo release
+# Cut an Aha_解语 release
 
 Pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which builds,
 EdDSA-signs, generates `appcast.xml`, and publishes the GitHub Release. This
@@ -23,7 +23,7 @@ only Fixed/Changed → patch bump) and confirm it with the user before proceedin
 
 2. **Bump the version in `mac-app/project.yml` — both places:**
    - `MARKETING_VERSION: "X.Y.Z"` (under `settings.base`).
-   - `CFBundleShortVersionString: "X.Y.Z"` (under `targets.Lumo.info.properties`).
+   - `CFBundleShortVersionString: "X.Y.Z"` (under `targets.AhaJieyu.info.properties`).
 
    Do not touch `CURRENT_PROJECT_VERSION` / `CFBundleVersion` — CI sets the build
    number from the git commit count.
@@ -49,8 +49,8 @@ only Fixed/Changed → patch bump) and confirm it with the user before proceedin
    ```
 
 7. **Report.** Tell the user the tag is pushed and link the Actions run:
-   `https://github.com/iuhoay/lumo/actions`. The release artifacts (`Lumo.zip`,
-   `appcast.xml`) and notes are produced by CI, not locally.
+   `https://github.com/xboy123cn/AhaJieyu/actions`. The release artifacts
+   (`Aha_解语.zip`, `appcast.xml`) and notes are produced by CI, not locally.
 
 Do all of steps 5–6 only after the user has seen the diff, unless they told you
 to proceed without confirmation.

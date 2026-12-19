@@ -22,7 +22,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.2.4</string>
+	<string>1.0.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -51,6 +51,8 @@
 	<string>© 2026 Aha (解语) · Created by Leo</string>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
+	<key>SUFeedURL</key>
+	<string>https://github.com/xboy123cn/AhaJieyu/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>8IOxh9WdmEteI3C2lgiTGpoC6yVo26CWF8pNgn5kaQg=</string>
 </dict>

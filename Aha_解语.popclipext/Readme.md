@@ -1,6 +1,6 @@
 # Aha_解语
 
-Send selected text to [Aha_解语](https://github.com/iuhoay/lumo), a menu-bar app that translates, polishes, or explains it.
+Send selected text to [Aha_解语](https://github.com/xboy123cn/AhaJieyu), a menu-bar app that translates, polishes, or explains it.
 
 Install Aha_解语.app first. Download `Aha_解语.zip` from the project's Releases page, unzip it, and move `Aha_解语.app` to `/Applications`. The app is ad-hoc signed and not notarized, so clear the quarantine flag once before the first launch:
 
