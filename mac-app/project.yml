@@ -83,9 +83,11 @@ targets:
         # looked like the same build. Now driven by CURRENT_PROJECT_VERSION, which
         # CI sets to the monotonic git commit count.
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Sparkle auto-update wiring. The feed is published by bin/release appcast
-        # on each vX.Y.Z tag; it needs the SPARKLE_PRIVATE_KEY CI secret.
-        SUFeedURL: https://github.com/xboy123cn/AhaJieyu/releases/latest/download/appcast.xml
+        # Auto-update is paused for the first public release: the fork does not
+        # own the upstream EdDSA private key matching SUPublicEDKey. New versions
+        # are downloaded manually from GitHub Releases. Re-enable SUFeedURL and
+        # the tagged release workflow only after generating a new key pair and
+        # setting the SPARKLE_PRIVATE_KEY secret.
         SUPublicEDKey: 8IOxh9WdmEteI3C2lgiTGpoC6yVo26CWF8pNgn5kaQg=
         SUEnableAutomaticChecks: false
         NSHumanReadableCopyright: "© 2026 Aha (解语) · Created by Leo"

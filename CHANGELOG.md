@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Auto-update feed and tag-triggered releases are paused until a fork-owned
+  Sparkle signing key is configured. First release is distributed manually via
+  GitHub Releases.
+
 ## [1.0.0] - 2026-12-19
 
 First release of the Aha_解语 fork — a local-first macOS menu-bar language

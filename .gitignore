@@ -17,6 +17,7 @@ xcuserdata/
 *.ipa
 *.dSYM.zip
 *.dSYM
+mac-app/Aha_解语.zip
 
 # Swift Package Manager
 .build/

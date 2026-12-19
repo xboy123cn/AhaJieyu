@@ -1,10 +1,12 @@
 name: Release
 
 on:
-  push:
-    # Three components only (v0.2.4). Two-component tags (v1.0) are
-    # PopClip directory submissions; see popclip-directory.yaml.
-    tags: ["v*.*.*"]
+  workflow_dispatch:
+  # Tag-triggered releases are paused for the first public release: the fork
+  # does not own the EdDSA private key matching SUPublicEDKey yet. Re-enable
+  # after generating a new key pair and setting the SPARKLE_PRIVATE_KEY secret.
+  # push:
+  #   tags: ["v*.*.*"]
 
 permissions:
   contents: write
