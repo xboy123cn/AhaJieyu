@@ -37,7 +37,7 @@
 
 ## 安装
 
-**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `Aha_解语.zip`，解压后把 App 移到 `/Applications`。
+**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `.zip` 附件，解压后把 App 移到 `/Applications`。
 
 **首次启动**：ad-hoc 签名未公证，先执行一次去掉 quarantine 标记：
 
