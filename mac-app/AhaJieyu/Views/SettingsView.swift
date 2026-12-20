@@ -10,6 +10,10 @@ struct SettingsView: View {
     @State private var isLoadingVoices = false
     @State private var voiceNote: String = ""
     @State private var showClearHistoryConfirm = false
+    // Live model list for the current provider, fetched from /v1/models.
+    @State private var availableModels: [AvailableModel] = []
+    @State private var isLoadingModels = false
+    @State private var modelNote: String = ""
 
     var body: some View {
         ScrollView {
@@ -22,6 +26,13 @@ struct SettingsView: View {
                     }
                     .onChange(of: settings.provider) { _, newValue in
                         apiKey = settings.apiKey(for: newValue)
+                        availableModels = []
+                        modelNote = ""
+                        // A model name from another vendor is meaningless here;
+                        // start from this provider's cheap default instead.
+                        if !newValue.isOnDevice && !newValue.defaultModel.isEmpty {
+                            settings.model = newValue.defaultModel
+                        }
                     }
 
                     if settings.provider.isOnDevice {
@@ -31,18 +42,21 @@ struct SettingsView: View {
                             SecureField("API Key", text: $apiKey)
                                 .onChange(of: apiKey) { _, newValue in
                                     settings.setAPIKey(newValue, for: settings.provider)
+                                    availableModels = []
                                 }
                         }
 
-                        TextField("Base URL", text: $settings.baseURL,
-                                  prompt: Text(settings.provider.defaultBaseURL))
-                        TextField("Model", text: $settings.model,
-                                  prompt: Text(settings.provider == .ollama ? "qwen3:8b"
-                                               : settings.provider == .dashScope ? "qwen-plus"
-                                               : "deepseek-v4-flash"))
+                        if settings.provider != .ollama {
+                            TextField("Base URL", text: $settings.baseURL,
+                                      prompt: Text(settings.provider.defaultBaseURL.isEmpty
+                                                   ? "https://api.example.com"
+                                                   : settings.provider.defaultBaseURL))
+                        }
 
-                        if settings.provider == .dashScope {
-                            Text("阿里云百炼：翻译用上方的 OpenAI Compatible 地址（兼容模式）。推荐模型 qwen-plus；专门的翻译模型 qwen-mt-plus 更快更准。语音朗读在下方音色里选「阿里云百炼 CosyVoice」即可。")
+                        modelPicker
+
+                        if !settings.provider.modelHint.isEmpty {
+                            Text(settings.provider.modelHint)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -57,7 +71,7 @@ struct SettingsView: View {
                         }
 
                         if settings.provider == .ollama {
-                            Text("Ollama 在本机运行，无需 API Key。先用 `ollama pull qwen3:8b` 安装模型，再在上方填入它的准确名称。翻译、追问、造句都可用；朗读走本机系统语音（若配置了 MiniMax 也可用在线朗读）。")
+                            Text("Ollama 在本机运行，无需 API Key。先用 `ollama pull qwen3:8b` 安装模型，再从上方列表选择。翻译、追问、造句都可用；朗读走本机系统语音（若配置了 MiniMax 也可用在线朗读）。")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -228,6 +242,87 @@ struct SettingsView: View {
         }
     }
 
+    /// Model field with a live list from the provider. Users can still type any
+    /// id (manual entry stays possible), but the refresh button surfaces the
+    /// account's real models so an expired name or a flagship model is obvious.
+    @ViewBuilder
+    private var modelPicker: some View {
+        HStack(spacing: 6) {
+            TextField("Model", text: $settings.model,
+                      prompt: Text(settings.provider.defaultModel.isEmpty
+                                   ? "model name" : settings.provider.defaultModel))
+                .textFieldStyle(.roundedBorder)
+            Button {
+                Task { await refreshModels() }
+            } label: {
+                if isLoadingModels {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text(String(localized: "Refresh models"))
+                }
+            }
+            .controlSize(.small)
+            .disabled(isLoadingModels)
+        }
+        if !availableModels.isEmpty {
+            Picker(String(localized: "Your models"), selection: $settings.model) {
+                ForEach(availableModels.filter { $0.isLightweight }) { m in
+                    Text(m.name).tag(m.name)
+                }
+                Section(String(localized: "Other models")) {
+                    ForEach(availableModels.filter { !$0.isLightweight }) { m in
+                        Text(m.name).tag(m.name)
+                    }
+                }
+            }
+            .pickerStyle(.menu)
+            Text("共 \(availableModels.count) 个模型；上面一组是翻译推荐的小模型。当前输入若不在列表里也能直接用。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if !modelNote.isEmpty {
+            Text(modelNote).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    /// Pull `/v1/models` for the current provider. Works for Ollama too (no key).
+    private func refreshModels() async {
+        let provider = settings.provider
+        let key = settings.apiKey(for: provider)
+        let base = settings.resolvedBaseURL(for: provider)
+        guard !base.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            noteModel(String(localized: "请先填写 Base URL"))
+            return
+        }
+        if !provider.isKeyFree && key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            noteModel(String(localized: "请先填写 API Key"))
+            return
+        }
+        isLoadingModels = true
+        defer { isLoadingModels = false }
+        do {
+            let models = try await ModelListService.fetch(
+                apiKey: key, baseURL: base, isAnthropic: provider == .anthropic
+            )
+            guard !models.isEmpty else {
+                noteModel(String(localized: "没有返回可用模型，请检查地址与 Key"))
+                return
+            }
+            availableModels = models
+            noteModel("\(String(localized: "已加载")) \(models.count) \(String(localized: "个模型"))")
+        } catch {
+            noteModel("\(String(localized: "加载失败")): \((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)")
+        }
+    }
+
+    private func noteModel(_ text: String) {
+        modelNote = text
+        Task {
+            try? await Task.sleep(for: .seconds(4))
+            if modelNote == text { modelNote = "" }
+        }
+    }
+
     @ViewBuilder
     private func csvPathRow(title: String, path: Binding<String>, kind: CSVKind) -> some View {
         HStack(spacing: 6) {
@@ -299,10 +394,11 @@ struct SettingsView: View {
     /// Pull the account's full voice list from MiniMax `/v1/get_voice` and store
     /// it so every voice shows up in the picker (not just the 5 built-ins).
     private func loadVoices() async {
-        let key = settings.apiKey(for: .openAICompatible)
-        let base = settings.resolvedBaseURL(for: .openAICompatible)
+        let creds = settings.voiceCredentials(alibaba: false)
+        let key = creds.key
+        let base = creds.baseURL
         guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            noteVoice(String(localized: "请先在上方 OpenAI Compatible 里填 MiniMax API Key"))
+            noteVoice(String(localized: "请先在 MiniMax 里填 API Key 以加载音色"))
             return
         }
         isLoadingVoices = true

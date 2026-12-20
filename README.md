@@ -81,17 +81,22 @@ bash tools/verify.sh      # 逻辑断言
 
 点菜单栏图标 →「设置…」选择 **Provider** 并填写。各服务独立保存，互不干扰。
 
-| 服务                | Base URL                    | 模型示例                       | Key |
-| ----------------- | --------------------------- | -------------------------- | --- |
-| OpenAI            | `https://api.openai.com/v1` | `gpt-4o-mini`              | 需要  |
-| Anthropic         | 默认                          | `claude-3-5-sonnet-latest` | 需要  |
-| OpenAI Compatible | `https://api.deepseek.com`  | `deepseek-v4-flash`（默认）    | 需要  |
-| MiniMax 国内        | `https://api.minimax.cn`    | 按订阅实际可用模型填                 | 需要  |
-| 阿里云百炼             | DashScope 兼容端点              | `qwen-plus`                | 需要  |
-| Ollama            | `http://localhost:11434/v1` | `qwen3:8b`                 | 不需要 |
-| Apple 本机模型        | —                           | 设备端自动                      | 不需要 |
+| 服务 | Base URL | 翻译推荐模型 | Key |
+| ---- | -------- | ----------- | --- |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-v4-flash` | 需要 |
+| MiniMax | `https://api.minimax.cn` | 点「刷新模型」看你账号实际可用的 | 需要 |
+| 千问 · 阿里云百炼 | DashScope 兼容端点 | `qwen-plus` | 需要 |
+| OpenAI | `https://api.openai.com` | `gpt-4o-mini` | 需要 |
+| Claude | `https://api.anthropic.com`（官方兼容层） | `claude-haiku-4-5` | 需要 |
+| 其他兼容接口 | 自填（GLM / 月之暗面 / OpenRouter 等） | 刷新后从列表选 | 需要 |
+| Ollama | `http://localhost:11434` | `qwen3:8b` | 不需要 |
+| Apple 本机模型 | — | 设备端自动 | 不需要 |
 
-**在线语音**：要用真人音色，在设置里填 MiniMax 或阿里云百炼的 Key（可复用模型服务的），再到音色列表选择。本机语音无需配置、离线可用。
+**自动列出模型**：填好地址和 Key 后点「刷新模型」，App 会从该服务的 `/v1/models` 拉取你账号**实际可用**的模型名，不用手抄、也不会填进已下线或拼错的旧模型。列表把 flash / mini / haiku 这类又快又便宜的放在前面，Opus、reasoner、Pro 等旗舰推理模型标了「偏慢偏贵」——翻译一句话没必要用它们。手动输入仍然允许。
+
+> 注：OpenAI、Claude 和上面各家都走同一套 OpenAI 兼容接口；Claude 用的是 Anthropic 官方兼容层，已针对它对 `temperature` 的限制做了处理。
+
+**在线语音**：要用真人音色，在设置里填 MiniMax 或千问（阿里云百炼）的 Key（可复用模型服务的），再到音色列表选择。本机语音无需配置、离线可用。
 
 **常用设置**：默认 / 回译目标语言、追问回答语言（中文 / 目标外语）、复制即翻译开关、朗读音色、解语历史保留、CSV 路径、全局快捷键。
 

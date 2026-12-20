@@ -310,7 +310,8 @@ final class AppModel: ObservableObject {
             model: modelName,
             system: mode.systemPrompt(target: target),
             user: text,
-            thinking: settings.provider.supportsThinkingControl ? settings.thinking : .on
+            thinking: settings.provider.supportsThinkingControl ? settings.thinking : .on,
+            provider: settings.provider
         )
         let service = ServiceFactory.make(for: settings.provider)
 
@@ -392,6 +393,7 @@ final class AppModel: ObservableObject {
             system: system,
             user: user,
             thinking: settings.provider.supportsThinkingControl ? settings.thinking : .on,
+            provider: settings.provider,
             history: history
         )
     }

@@ -26,6 +26,11 @@ struct ChatRequest {
     var system: String
     var user: String
     var thinking: ThinkingMode = .off
+    /// Which vendor is serving this request. Only used to respect vendor-specific
+    /// wire quirks (e.g. Claude's compatibility layer rejects low temperature).
+    /// Defaults to the generic compatible provider so existing callers/tests
+    /// keep compiling unchanged.
+    var provider: Provider = .compatible
     /// Earlier turns of the conversation, oldest first. Empty means a single
     /// translation with no follow-up context (the default, so old callers don't
     /// need to change).
@@ -95,8 +100,10 @@ protocol TranslationService {
 enum ServiceFactory {
     static func make(for provider: Provider) -> TranslationService {
         switch provider {
-        case .anthropic: return AnthropicService()
         case .appleFoundation: return AppleFoundationModelService()
+        // Every cloud provider — including Claude via Anthropic's official
+        // OpenAI-compatibility layer — speaks /v1/chat/completions. One path
+        // means one streaming parser and one place to fix vendor quirks.
         default: return OpenAICompatibleService()
         }
     }

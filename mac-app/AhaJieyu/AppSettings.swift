@@ -95,9 +95,10 @@ final class AppSettings: ObservableObject {
         // First launch under the renamed bundle id: carry over API keys,
         // provider settings, language prefs and global hotkeys from upstream.
         LegacyDataMigration.migrateUserDefaultsIfNeeded(defaults)
-        let provider = Provider(rawValue: defaults.string(forKey: Keys.provider) ?? "") ?? .openAICompatible
+        Self.migrateProviderSlotKeysIfNeeded(defaults)
+        let provider = Provider(rawValue: defaults.string(forKey: Keys.provider) ?? "") ?? .deepSeek
         self.provider = provider
-        model = defaults.string(forKey: Keys.model) ?? "deepseek-v4-flash"
+        model = defaults.string(forKey: Keys.model) ?? provider.defaultModel
         thinking = ThinkingMode(rawValue: defaults.string(forKey: Keys.thinking) ?? "") ?? .off
         voiceOptionID = defaults.string(forKey: Keys.voiceOption) ?? "systemDefault"
         if let data = defaults.data(forKey: Keys.customVoices),
@@ -178,6 +179,41 @@ final class AppSettings: ObservableObject {
 
     func setAPIKey(_ key: String, for provider: Provider) {
         defaults.set(key.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "apiKey.\(provider.rawValue)")
+    }
+
+    /// Online TTS keys live in their vendor's provider slot. Existing installs
+    /// stored MiniMax's key in the old generic-compatible slot (now `.compatible`),
+    /// so fall back there when the new `.miniMax` slot is empty.
+    func voiceCredentials(alibaba: Bool) -> (key: String, baseURL: String) {
+        if alibaba {
+            return (apiKey(for: .qwen), resolvedBaseURL(for: .qwen))
+        }
+        let newKey = apiKey(for: .miniMax)
+        if !newKey.isEmpty {
+            return (newKey, resolvedBaseURL(for: .miniMax))
+        }
+        let legacyKey = apiKey(for: .compatible)
+        return (legacyKey, legacyKey.isEmpty ? Provider.miniMax.defaultBaseURL : resolvedBaseURL(for: .compatible))
+    }
+
+    /// One-time migration when the provider lineup was reshaped: the generic
+    /// compatible slot was renamed and Alibaba became "qwen". Move each
+    /// provider's stored key/base URL to the new slot so existing installs keep
+    /// working, then retire the old keys. Runs before any slot is read.
+    private static func migrateProviderSlotKeysIfNeeded(_ defaults: UserDefaults) {
+        let moves: [(from: String, to: String)] = [
+            ("apiKey.openai-compatible", "apiKey.compatible"),
+            ("baseURL.openai-compatible", "baseURL.compatible"),
+            ("apiKey.dash-scope", "apiKey.qwen"),
+            ("baseURL.dash-scope", "baseURL.qwen"),
+        ]
+        for move in moves {
+            guard let value = defaults.string(forKey: move.from), !value.isEmpty else { continue }
+            if defaults.string(forKey: move.to)?.isEmpty ?? true {
+                defaults.set(value, forKey: move.to)
+            }
+            defaults.removeObject(forKey: move.from)
+        }
     }
 
     private enum Keys {

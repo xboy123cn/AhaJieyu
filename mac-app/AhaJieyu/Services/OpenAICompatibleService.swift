@@ -57,9 +57,13 @@ func openAICompatibleRequestBody(_ request: ChatRequest) -> [String: Any] {
     var body: [String: Any] = [
         "model": request.model,
         "messages": messages,
-        "temperature": 0.2,
         "stream": true
     ]
+    // Claude 4.7+ (via Anthropic's OpenAI-compatible layer) returns 400 for
+    // temperature < 1 or a non-default top_p. Omit sampling knobs entirely.
+    if !request.provider.omitsSamplingKnobs {
+        body["temperature"] = 0.2
+    }
     if request.thinking == .off {
         body["reasoning_effort"] = "none"
         body["think"] = false

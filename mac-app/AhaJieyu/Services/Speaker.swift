@@ -185,11 +185,12 @@ final class Speaker: NSObject, ObservableObject {
         }
 
         // TTS is a separate service from the chat provider. MiniMax voices use
-        // the OpenAI-compatible slot; Alibaba voices use the dashScope slot.
+        // the MiniMax slot (falling back to the old compatible slot); Alibaba
+        // voices use the Qwen slot.
         let isAlibaba = option.kind == .dashScope
-        let provider: Provider = isAlibaba ? .dashScope : .openAICompatible
-        let apiKey = settings.apiKey(for: provider)
-        let baseURL = settings.resolvedBaseURL(for: provider)
+        let creds = settings.voiceCredentials(alibaba: isAlibaba)
+        let apiKey = creds.key
+        let baseURL = creds.baseURL
         guard !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             let name = isAlibaba ? "阿里云百炼" : "MiniMax"
             lastError = "在线朗读需要 \(name) API Key，请在设置里填写"
