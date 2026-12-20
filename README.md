@@ -37,13 +37,12 @@
 
 ## 安装
 
-**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `.zip` 附件，解压后把 App 移到 `/Applications`。
+**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `Aha_解语.dmg`，双击打开后把 App 拖进「应用程序」文件夹即可（也提供 `.zip`，解压后手动移到 `/Applications`）。
 
-**首次启动**：ad-hoc 签名未公证，先执行一次去掉 quarantine 标记：
+**首次启动**：本项目是个人开发者 ad-hoc 签名、未做 Apple 公证，macOS 首次打开会提示「无法验证开发者」。按下面任选一种：
 
-```sh
-xattr -dr com.apple.quarantine /Applications/Aha_解语.app
-```
+- **图形界面（推荐）**：在「应用程序」里 **右键点 App → 打开**，弹窗里点 **打开**；若仍被拦截，去 **系统设置 → 隐私与安全性 → 安全性**，点「仍要打开」。
+- **命令行（一次到位）**：在终端执行 `xattr -dr com.apple.quarantine /Applications/Aha_解语.app`，之后双击即可，不再提示。
 
 OCR 首次使用会主动弹「屏幕录制」授权框，允许后**完全退出 App 再重开**。每次更新重装签名变化，权限可能需重新授予。
 
