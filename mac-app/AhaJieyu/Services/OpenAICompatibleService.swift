@@ -50,6 +50,24 @@ struct OpenAICompatibleService: TranslationService {
 /// JSON body for `/v1/chat/completions`. Off disables thinking; On omits the
 /// fields so the host keeps its default (Ollama: on for Qwen 3/3.5).
 func openAICompatibleRequestBody(_ request: ChatRequest) -> [String: Any] {
+    // Qwen-MT is a translation-only model: exactly one `user` message whose
+    // content is the raw text, language via `translation_options`. It rejects
+    // `system` roles ("Role must be in [user, assistant]") and multi-turn
+    // history. Detect by model name — a Qwen provider can run either kind.
+    if Provider.isTranslationOnlyModel(request.model) {
+        var mtBody: [String: Any] = [
+            "model": request.model,
+            "messages": [["role": "user", "content": request.user]],
+            "stream": true
+        ]
+        let target = mtTargetLanguage(request.targetLanguage ?? request.system)
+        mtBody["translation_options"] = [
+            "source_lang": "auto",
+            "target_lang": target
+        ]
+        return mtBody
+    }
+
     var messages: [[String: String]] = [["role": "system", "content": request.system]]
     messages += request.history.map { ["role": $0.role.rawValue, "content": $0.content] }
     messages.append(["role": "user", "content": request.user])
@@ -69,6 +87,29 @@ func openAICompatibleRequestBody(_ request: ChatRequest) -> [String: Any] {
         body["think"] = false
     }
     return body
+}
+
+/// Map the app's canonical prompt language name to the exact English name
+/// Qwen-MT expects in `translation_options.target_lang`. Input may be a stored
+/// language name or the full system prompt (fallback when no explicit field).
+/// Unknown/custom languages pass through unchanged.
+func mtTargetLanguage(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    // If a full system prompt was passed, pull "into <Language>." out of it.
+    var name = trimmed
+    if trimmed.contains("Translate the user's text into ") {
+        if let tail = trimmed.components(separatedBy: "Translate the user's text into ").last,
+           let untilDot = tail.components(separatedBy: ".").first {
+            name = untilDot.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+    switch name {
+    case "Simplified Chinese": return "Chinese"
+    case "Traditional Chinese": return "Traditional Chinese"
+    case "Filipino": return "Tagalog"
+    case "Persian": return "Western Persian"
+    default: return name
+    }
 }
 
 private struct StreamChunk: Decodable {

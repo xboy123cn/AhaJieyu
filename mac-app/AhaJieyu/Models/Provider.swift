@@ -113,4 +113,12 @@ enum Provider: String, CaseIterable, Identifiable {
     /// Claude's OpenAI-compatibility layer rejects temperature < 1 and top_p
     /// other than 0.99 on Claude 4.7+ models. Omit sampling knobs for it.
     var omitsSamplingKnobs: Bool { self == .anthropic }
+
+    /// Qwen-MT (qwen-mt-flash / plus / lite / uni) is a translation-only model:
+    /// it accepts exactly one `user` message and rejects `system` roles and
+    /// multi-turn history. Language goes via `translation_options` instead of
+    /// a system prompt. Detected by model name, not provider.
+    static func isTranslationOnlyModel(_ model: String) -> Bool {
+        model.lowercased().hasPrefix("qwen-mt")
+    }
 }

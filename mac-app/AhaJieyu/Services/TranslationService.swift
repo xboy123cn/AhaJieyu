@@ -35,6 +35,10 @@ struct ChatRequest {
     /// translation with no follow-up context (the default, so old callers don't
     /// need to change).
     var history: [ChatMessage] = []
+    /// Resolved target language name (e.g. "English"). Only used by translation-
+    /// only models like qwen-mt, which take it via `translation_options` rather
+    /// than a system prompt. Optional so existing callers keep compiling.
+    var targetLanguage: String? = nil
 }
 
 /// Prompt text for the on-device Foundation Model, which has no message-array
