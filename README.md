@@ -49,7 +49,7 @@
 
 ## 安装
 
-**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `Aha_解语.dmg`，双击打开后把 App 拖进「应用程序」文件夹即可（也提供 `.zip`，解压后手动移到 `/Applications`）。
+**Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `.dmg` 附件，双击打开后把 App 拖进「应用程序」文件夹即可（也提供 `.zip`，解压后手动移到 `/Applications`）。
 
 **首次启动**：本项目是个人开发者 ad-hoc 签名、未做 Apple 公证，macOS 首次打开会提示「无法验证开发者」。按下面任选一种：
 
