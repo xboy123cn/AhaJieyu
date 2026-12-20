@@ -27,14 +27,6 @@
 
 ---
 
-## 软件截图
-
-<p align="center"><img src="assets/screenshot-translate.png" alt="解语界面" width="560"></p>  
-<p align="center"><img src="assets/screenshot-cards.png" alt="助记卡界面" width="560"></p>  
-<p align="center"><img src="assets/demo.gif" alt="操作演示 GIF" width="600"></p>
-
----
-
 ## 安装
 
 **Release 下载**：从 [Releases](https://github.com/xboy123cn/AhaJieyu/releases/latest) 下载 `Aha_解语.dmg`，双击打开后把 App 拖进「应用程序」文件夹即可（也提供 `.zip`，解压后手动移到 `/Applications`）。
