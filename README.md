@@ -35,7 +35,7 @@
 
 **解惑** — 综合解释一个词或概念，真实来源单独列出，可点开核对。
 
-<p align="center"><img src="assets/aha_jieyu_4.png" alt="解惑界面：带来源的综合解释" width="420"></p>
+<p align="center"><img src="assets/aha_jieyu_4.png" alt="解惑界面：带来源的综合解释" width="560"></p>
 
 **助记卡** — 一键收藏，分「生词本 / 概念」两类，可导出 CSV。
 
