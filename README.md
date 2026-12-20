@@ -33,10 +33,6 @@
 
 <p align="center"><img src="assets/aha_jieyu_1.png" alt="解语界面：翻译与造句" width="560"></p>
 
-**解惑** — 综合解释一个词或概念，真实来源单独列出，可点开核对。
-
-<p align="center"><img src="assets/aha_jieyu_4.png" alt="解惑界面：带来源的综合解释" width="560"></p>
-
 **助记卡** — 一键收藏，分「生词本 / 概念」两类，可导出 CSV。
 
 <p align="center"><img src="assets/aha_jieyu_2.png" alt="助记卡界面：生词本与概念" width="560"></p>
@@ -44,6 +40,10 @@
 **剪贴板** — 存常用文字，点一下即复制，配合复制即翻译使用。
 
 <p align="center"><img src="assets/aha_jieyu_3.png" alt="剪贴板界面：常用语" width="560"></p>
+
+**解惑** — 综合解释一个词或概念，真实来源单独列出，可点开核对。
+
+<p align="center"><img src="assets/aha_jieyu_4.png" alt="解惑界面：带来源的综合解释" width="420"></p>
 
 ---
 
