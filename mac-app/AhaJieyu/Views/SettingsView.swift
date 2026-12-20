@@ -276,9 +276,14 @@ struct SettingsView: View {
                 }
             }
             .pickerStyle(.menu)
-            Text("共 \(availableModels.count) 个模型；上面一组是翻译推荐的小模型。当前输入若不在列表里也能直接用。")
+            Text("共 \(availableModels.count) 个对话模型，翻译和解惑都可用；上面一组是翻译推荐的小模型。翻译专用（如 qwen-mt）与非对话模型已从列表隐藏；手动输入仍可用，但请自备判断。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        if !settings.model.isEmpty && !Provider.isChatCapableModel(settings.model) {
+            Text("当前模型「\(settings.model)」不是通用对话模型：翻译可能可用，但解惑与追问会失败。请从上面的列表选择。")
+                .font(.caption)
+                .foregroundStyle(.orange)
         }
         if !modelNote.isEmpty {
             Text(modelNote).font(.caption).foregroundStyle(.secondary)

@@ -1,9 +1,11 @@
 import Foundation
 
-/// A model id returned by a provider's `GET /v1/models`, with a coarse hint
-/// for whether it is a cheap/fast pick for one-line translation. Providers
-/// return wildly different catalogs, so the hint is heuristic and purely
-/// advisory — it never blocks a user from choosing any id they want.
+/// A chat-capable model id returned by a provider's `GET /v1/models`, with a
+/// coarse hint for whether it is a cheap/fast pick for one-line translation.
+/// Translation-only and non-chat models are filtered out before this struct is
+/// built, so every listed model can serve both translation and 解惑. Providers
+/// return wildly different catalogs, so the speed hint is heuristic and purely
+/// advisory — it never blocks a user from typing any id they want.
 struct AvailableModel: Identifiable, Hashable {
     var id: String { name }
     let name: String
@@ -20,7 +22,7 @@ struct AvailableModel: Identifiable, Hashable {
         let lower = name.lowercased()
         let heavyTokens = ["opus", "fable", "reasoner", "reasoning", "o1", "o3", "o4",
                            "deepseek-r1", "-r1", "pro", "max", "ultra", "thinking", "speciale"]
-        let fastestTokens = ["flash", "mini", "haiku", "turbo", "qwen-mt"]
+        let fastestTokens = ["flash", "mini", "haiku", "turbo"]
         let lightTokens = ["chat", "qwen-plus", "gpt-4o", "3-5-sonnet", "m2"]
         let isHeavy = heavyTokens.contains { lower.contains($0) }
         let isFastest = fastestTokens.contains { lower.contains($0) }
@@ -58,6 +60,8 @@ enum ModelListService {
 
     /// Pure parser: accepts the standard `{"data":[{"id":"..."}]}` shape and
     /// tolerates a few vendor variants (`name` instead of `id`, bare strings).
+    /// Models that can't do both translation and 解惑 are dropped here so the
+    /// picker never offers a model that fails in one of the two core flows.
     static func parse(_ data: Data) -> [AvailableModel] {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
         let raw = json["data"] as? [Any] ?? json["models"] as? [Any] ?? []
@@ -70,8 +74,9 @@ enum ModelListService {
                 if !name.isEmpty { names.append(name) }
             }
         }
-        // De-dup, then sort fastest picks first, light models next, heavy last.
-        let unique = Array(Set(names)).sorted()
+        // De-dup and drop translation-only / non-chat ids, then sort fastest
+        // picks first, light models next, heavy last.
+        let unique = Array(Set(names.filter { Provider.isChatCapableModel($0) })).sorted()
         return unique.map { AvailableModel(name: $0) }
             .sorted { $0.priority == $1.priority ? $0.name < $1.name : $0.priority < $1.priority }
     }

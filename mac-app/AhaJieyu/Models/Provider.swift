@@ -85,7 +85,7 @@ enum Provider: String, CaseIterable, Identifiable {
         switch self {
         case .deepSeek: return "翻译推荐 deepseek-v4-flash；deepseek-v4-pro 更适合复杂推理，翻译偏慢偏贵。"
         case .miniMax: return "点「刷新模型」拉取你账号实际可用的模型名，按订阅填空，别照抄示例。"
-        case .qwen: return "翻译推荐 qwen-plus；专门的翻译模型 qwen-mt-plus 更快。语音朗读在下方音色里选「阿里云百炼」。"
+        case .qwen: return "翻译推荐 qwen-plus。列表只显示能同时翻译和解惑的通用对话模型；语音朗读在下方音色里选「阿里云百炼」。"
         case .openAI: return "翻译推荐 gpt-4o-mini 这类小模型；o / reasoning 系列又快又贵，别用来做一句话翻译。"
         case .anthropic: return "通过 Claude 官方 OpenAI 兼容接口调用；翻译推荐 Haiku，Opus / Fable 是旗舰推理模型。"
         case .compatible: return "填任意 OpenAI 兼容服务（GLM、月之暗面、OpenRouter 等）的地址与模型，刷新后从列表选。"
@@ -119,6 +119,25 @@ enum Provider: String, CaseIterable, Identifiable {
     /// multi-turn history. Language goes via `translation_options` instead of
     /// a system prompt. Detected by model name, not provider.
     static func isTranslationOnlyModel(_ model: String) -> Bool {
-        model.lowercased().hasPrefix("qwen-mt")
+        model.lowercased().contains("qwen-mt")
+    }
+
+    /// Models that can handle BOTH core flows — one-line translation and
+    /// explanation/follow-ups. Translation-only endpoints (qwen-mt-*) reject
+    /// system prompts and history, so picking one silently breaks 解惑/追问.
+    /// Non-chat models (embeddings, rerankers, TTS/ASR, image/video generators)
+    /// can't answer at all. Both are hidden from the live picker so users can't
+    /// be misled into choosing a model that only half-works. Manual entry is
+    /// still allowed, but Settings flags it.
+    static func isChatCapableModel(_ model: String) -> Bool {
+        let lower = model.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !lower.isEmpty else { return false }
+        if isTranslationOnlyModel(lower) { return false }
+        let nonChatMarkers = [
+            "embedding", "rerank", "bge-", "cosyvoice", "speech-",
+            "-tts", "tts-", "whisper", "-asr", "asr-",
+            "dall-e", "qwen-image", "wanx", "image-generation", "video-generation"
+        ]
+        return !nonChatMarkers.contains { lower.contains($0) }
     }
 }

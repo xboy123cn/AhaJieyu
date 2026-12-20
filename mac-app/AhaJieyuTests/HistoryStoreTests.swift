@@ -81,7 +81,7 @@ struct HistoryStoreTests {
                 sourceText: "src-\(i)",
                 outputText: "out-\(i)",
                 target: "English",
-                provider: .openAICompatible,
+                provider: .compatible,
                 model: "deepseek-chat"
             )
             context.insert(item)

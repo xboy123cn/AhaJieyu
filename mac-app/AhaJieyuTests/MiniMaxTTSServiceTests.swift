@@ -27,8 +27,8 @@ struct DecodeHexAudioTests {
 
     @Test("rejects odd length, non-hex characters, and empty input")
     func rejects() {
-        #expect(try? decodeHexAudio("abc") == nil)
-        #expect(try? decodeHexAudio("zz") == nil)
-        #expect(try? decodeHexAudio("") == nil)
+        #expect((try? decodeHexAudio("abc")) == nil)
+        #expect((try? decodeHexAudio("zz")) == nil)
+        #expect((try? decodeHexAudio("")) == nil)
     }
 }

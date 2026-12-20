@@ -15,7 +15,7 @@ struct ProviderThinkingControlTests {
     @Test("only chat-completions cloud providers expose the control")
     func matrix() {
         #expect(Provider.openAI.supportsThinkingControl)
-        #expect(Provider.openAICompatible.supportsThinkingControl)
+        #expect(Provider.compatible.supportsThinkingControl)
         #expect(Provider.anthropic.supportsThinkingControl == false)
         #expect(Provider.appleFoundation.supportsThinkingControl == false)
     }
