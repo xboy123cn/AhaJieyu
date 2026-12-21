@@ -69,6 +69,12 @@ final class AppSettings: ObservableObject {
     @Published var selectionWatchEnabled: Bool {
         didSet { defaults.set(selectionWatchEnabled, forKey: Keys.selectionWatch) }
     }
+    /// Launch at login via SMAppService. Default on for the production build so
+    /// the first launch after a DMG drag-install registers the login item;
+    /// default off in the Dev build so two copies don't both start.
+    @Published var launchAtLogin: Bool {
+        didSet { defaults.set(launchAtLogin, forKey: Keys.launchAtLogin) }
+    }
     /// Language used by the follow-up tutor: always Chinese, or the target
     /// (foreign) language. Stored as the enum's raw value. Default = target.
     @Published var followUpAnswerLanguage: FollowUpAnswerLanguage {
@@ -119,6 +125,8 @@ final class AppSettings: ObservableObject {
         fallbackLanguage = defaults.string(forKey: Keys.nativeLanguage) ?? legacyNative ?? "Simplified Chinese"
         defaultTarget = defaults.string(forKey: Keys.targetLanguage) ?? legacyTarget ?? "English"
         selectionWatchEnabled = defaults.object(forKey: Keys.selectionWatch) as? Bool ?? true
+        launchAtLogin = defaults.object(forKey: Keys.launchAtLogin) as? Bool
+            ?? (Bundle.main.bundleIdentifier == "com.aha.jieyu")
         followUpAnswerLanguage = FollowUpAnswerLanguage(
             rawValue: defaults.string(forKey: Keys.followUpAnswerLanguage) ?? ""
         ) ?? .target
@@ -228,6 +236,7 @@ final class AppSettings: ObservableObject {
         static let nativeLanguage = "nativeLanguage"
         static let targetLanguage = "targetLanguage"
         static let selectionWatch = "selectionWatchEnabled"
+        static let launchAtLogin = "launchAtLogin"
         static let followUpAnswerLanguage = "followUpAnswerLanguage"
         static let historyKeepCount = "historyKeepCount"
         static let historyKeepDays = "historyKeepDays"

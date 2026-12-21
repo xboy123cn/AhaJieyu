@@ -29,7 +29,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // so keys/preferences carry over before the first request, and copy the
         // default CSV files even if their panes haven't been opened yet.
         MainActor.assumeIsolated {
-            _ = AppSettings.shared
+            let settings = AppSettings.shared
+            // Register the login item on the first launch of the production
+            // build: a DMG drag-install can't add it by itself, so enabling it
+            // here makes "install + open once" enough for auto-start at login.
+            if settings.launchAtLogin && LoginItemService.isProductionBuild {
+                try? LoginItemService.setEnabled(true)
+            }
             // Opens the new store and imports legacy history rows at launch,
             // rather than waiting for the first translation.
             _ = HistoryStore.shared

@@ -14,6 +14,8 @@ struct SettingsView: View {
     @State private var availableModels: [AvailableModel] = []
     @State private var isLoadingModels = false
     @State private var modelNote: String = ""
+    @State private var loginItemNote: String = ""
+    @State private var loginItemRequiresApproval = false
 
     var body: some View {
         ScrollView {
@@ -86,6 +88,35 @@ struct SettingsView: View {
                 } footer: {
                     Text("Any language translates to the default target. Input already in the default target flips to the flip-back language. The translation window can change the destination for one request without changing these defaults.")
                 }
+
+                Section {
+                    Toggle("开机自动启动", isOn: $settings.launchAtLogin)
+                        .onChange(of: settings.launchAtLogin) { _, enabled in
+                            do {
+                                try LoginItemService.setEnabled(enabled)
+                                loginItemRequiresApproval = LoginItemService.needsApproval
+                                loginItemNote = enabled
+                                    ? "已加入登录项，下次开机自动在后台运行。"
+                                    : "已从登录项移除。"
+                            } catch {
+                                loginItemNote = "设置失败：\(error.localizedDescription)"
+                            }
+                        }
+                    if loginItemRequiresApproval && settings.launchAtLogin {
+                        Text("macOS 还需要你在「系统设置 → 通用 → 登录项与扩展」里允许 Aha_解语。")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                    if !loginItemNote.isEmpty {
+                        Text(loginItemNote).font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("开机启动")
+                } footer: {
+                    Text("安装后首次打开会自动加入登录项；开机后常驻菜单栏，复制文字即可翻译，无需手动打开。")
+                        .font(.caption)
+                }
+                .onAppear { loginItemRequiresApproval = LoginItemService.needsApproval }
 
                 Section {
                     Toggle("复制即翻译", isOn: $settings.selectionWatchEnabled)
