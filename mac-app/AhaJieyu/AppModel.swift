@@ -80,11 +80,6 @@ final class AppModel: ObservableObject {
     private var sentenceTask: Task<Void, Never>?
     /// 解惑参考来源抓取任务，独立于主 LLM 流；单源失败不影响其他源。
     private var wikiTask: Task<Void, Never>?
-    /// Debounced auto-translate task for pasted/typed input.
-    private var autoTranslateTask: Task<Void, Never>?
-    /// Last input that already triggered a translation — prevents the
-    /// programmatic hand-off path from firing a second debounced request.
-    private var lastAutoTranslatedInput: String = ""
 
     private init() {}
 
@@ -109,9 +104,6 @@ final class AppModel: ObservableObject {
     func handle(_ request: TranslationRequest) {
         activeTab = .translate
         inputText = request.text
-        // Programmatic hand-offs translate synchronously; record it so the
-        // input-change observer doesn't fire a duplicate debounced request.
-        lastAutoTranslatedInput = request.text.trimmingCharacters(in: .whitespacesAndNewlines)
         mode = request.mode
         windowController.present()
         // Put focus in the editable input (so it's ready to tweak/re-translate)
@@ -130,8 +122,6 @@ final class AppModel: ObservableObject {
         cardTask?.cancel()
         sentenceTask?.cancel()
         wikiTask?.cancel()
-        autoTranslateTask?.cancel()
-        lastAutoTranslatedInput = ""
         inputText = ""
         output = ""
         errorText = nil
@@ -202,9 +192,6 @@ final class AppModel: ObservableObject {
         guard !trimmed.isEmpty else { return }
         activeTab = .translate
         inputText = trimmed
-        // Treat as a programmatic hand-off so the debounced input observer
-        // doesn't fire a duplicate request alongside the explicit translate().
-        lastAutoTranslatedInput = trimmed
         translate()
     }
 
@@ -220,40 +207,18 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Called from the input field's onChange. Debounced so pasted text starts
-    /// translating on its own after a short pause — no Run click needed — while
-    /// still allowing the user to keep typing without firing a request per key.
-    /// Skips programmatic hand-offs (PopClip/OCR/Tab-paste already translated)
-    /// and empty input.
-    func scheduleAutoTranslate() {
-        let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, text != lastAutoTranslatedInput else { return }
-        autoTranslateTask?.cancel()
-        autoTranslateTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(500))
-            guard !Task.isCancelled else { return }
-            await self?.runAutoTranslate(text)
-        }
-    }
-
-    private func runAutoTranslate(_ text: String) async {
-        let current = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard current == text, current != lastAutoTranslatedInput else { return }
-        translate()
-    }
-
     /// (Re)runs translation for the current input text and mode. Always cancels
     /// any in-flight request first, so clearing the input mid-stream (then a mode
     /// switch) doesn't leave a stale task running. No-op on blank input.
+    /// Only explicit actions trigger this: copying in another app, ⇥ paste,
+    /// the Run button, ⌘↵ or ⌘R — never typing in the input field.
     func translate() {
         task?.cancel()
         followUpTask?.cancel()
         cardTask?.cancel()
         wikiTask?.cancel()
-        autoTranslateTask?.cancel()
         clearTutorState()
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-        lastAutoTranslatedInput = text
         guard !text.isEmpty else {
             // Nothing to translate: clear any prior result so a stale output
             // doesn't linger under a now-changed mode label.
