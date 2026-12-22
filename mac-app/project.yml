@@ -71,7 +71,7 @@ targets:
         # Build settings below are substituted by Xcode at "Process Info.plist".
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
         CFBundleName: $(PRODUCT_NAME)
-        CFBundleShortVersionString: "1.0.0"
+        CFBundleShortVersionString: "1.1.0"
         # Localizations the app ships. The UI is authored in English (base) and
         # translated via AhaJieyu/Localizable.xcstrings; the system picks the user's
         # preferred match at runtime (falls back to English).
