@@ -5,7 +5,6 @@ import SwiftUI
 /// Menu shown when clicking the menu-bar icon.
 struct MenuBarContent: View {
     @EnvironmentObject private var model: AppModel
-    @ObservedObject private var updater = UpdaterController.shared
 
     var body: some View {
         Button("新建解语…") {
@@ -26,10 +25,11 @@ struct MenuBarContent: View {
             NSApplication.shared.activate(ignoringOtherApps: true)
             NSApplication.shared.orderFrontStandardAboutPanel(nil)
         }
-        Button("Check for Updates…") {
-            updater.checkForUpdates()
+        Button(String(localized: "View Releases on GitHub…")) {
+            if let url = URL(string: "https://github.com/xboy123cn/AhaJieyu/releases/latest") {
+                NSWorkspace.shared.open(url)
+            }
         }
-        .disabled(!updater.canCheckForUpdates)
         Divider()
         Button("解语历史…") {
             HistoryWindowController.shared.present()

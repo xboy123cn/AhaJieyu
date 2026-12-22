@@ -60,7 +60,7 @@
 
 OCR 首次使用会主动弹「屏幕录制」授权框，允许后**完全退出 App 再重开**。每次更新重装签名变化，权限可能需重新授予。
 
-**后续版本**：回到 Releases 手动下载新版覆盖安装；自动更新将在配置好签名密钥后启用。
+**后续版本**：菜单栏 →「在 GitHub 查看新版本…」，或回到 Releases 手动下载新版覆盖安装。本 fork 不含应用内自动更新。
 
 **源码构建**（macOS 26+ / Xcode 26+ / [XcodeGen](https://github.com/yonaskolb/XcodeGen)）：
 
@@ -119,4 +119,4 @@ bash tools/verify.sh      # 逻辑断言
 
 [MIT License](LICENSE) © 2026 Aha (解语) · Created by Leo，基于 [iuhoay/lumo](https://github.com/iuhoay/lumo) 的 MIT 许可继续开发。
 
-感谢原作者打下扎实的原生 macOS 基础与流式体验。另感谢 [Sparkle](https://sparkle-project.org)、[KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts)、[XcodeGen](https://github.com/yonaskolb/XcodeGen)，以及解惑来源 [维基百科 / 维基词典](https://www.wikimedia.org) 与 [萌典](https://www.moedict.tw)。
+感谢原作者打下扎实的原生 macOS 基础与流式体验。另感谢 [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts)、[XcodeGen](https://github.com/yonaskolb/XcodeGen)，以及解惑来源 [维基百科 / 维基词典](https://www.wikimedia.org) 与 [萌典](https://www.moedict.tw)。

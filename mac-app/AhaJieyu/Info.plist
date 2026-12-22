@@ -49,9 +49,5 @@
 	</dict>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Aha (解语) · Created by Leo</string>
-	<key>SUEnableAutomaticChecks</key>
-	<false/>
-	<key>SUPublicEDKey</key>
-	<string>8IOxh9WdmEteI3C2lgiTGpoC6yVo26CWF8pNgn5kaQg=</string>
 </dict>
 </plist>

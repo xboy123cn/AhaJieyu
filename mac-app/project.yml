@@ -6,14 +6,8 @@ options:
     macOS: "26.0"
 
 packages:
-  # In-app auto-updater. Verifies updates with EdDSA (ed25519) signatures, so it
-  # needs no Apple Developer ID / notarization — only the SUPublicEDKey below and
-  # the matching private key (kept in the signer's Keychain / a CI secret).
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    from: "2.9.2"
   # Global (system-wide) hotkey + a SwiftUI recorder for Settings. Pure Swift, no
-  # embedded framework, so it doesn't affect the ad-hoc signing dance Sparkle needs.
+  # embedded framework.
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     from: "2.4.0"
@@ -23,10 +17,7 @@ settings:
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
-    # Ad-hoc signed (identity "-"), no Developer ID / notarization. Signing is
-    # ALLOWED (not NO) so Xcode signs the embedded Sparkle.framework + its nested
-    # XPC services inside-out during the build — Sparkle's helpers refuse to run
-    # from an unsigned bundle, and `codesign --deep` after the fact mis-signs them.
+    # Ad-hoc signed (identity "-"), no Developer ID / notarization.
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGNING_REQUIRED: "NO"
     CODE_SIGNING_ALLOWED: "YES"
@@ -40,7 +31,6 @@ targets:
     sources:
       - path: AhaJieyu
     dependencies:
-      - package: Sparkle
       - package: KeyboardShortcuts
     settings:
       # Release (base) = production entity; Debug overrides = dev entity.
@@ -78,18 +68,10 @@ targets:
         CFBundleLocalizations:
           - en
           - zh-Hans
-        # Build number Sparkle compares to decide "is there something newer". It
-        # was hardcoded "1", which would freeze update detection — every release
-        # looked like the same build. Now driven by CURRENT_PROJECT_VERSION, which
-        # CI sets to the monotonic git commit count.
+        # Monotonic build number (git commit count), kept for release bookkeeping.
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Auto-update is paused for the first public release: the fork does not
-        # own the upstream EdDSA private key matching SUPublicEDKey. New versions
-        # are downloaded manually from GitHub Releases. Re-enable SUFeedURL and
-        # the tagged release workflow only after generating a new key pair and
-        # setting the SPARKLE_PRIVATE_KEY secret.
-        SUPublicEDKey: 8IOxh9WdmEteI3C2lgiTGpoC6yVo26CWF8pNgn5kaQg=
-        SUEnableAutomaticChecks: false
+        # Auto-update is disabled in this fork: no appcast or signing key pair.
+        # Users download new versions manually from GitHub Releases.
         NSHumanReadableCopyright: "© 2026 Aha (解语) · Created by Leo"
         LSMinimumSystemVersion: "26.0"
         # Menu-bar accessory app: no Dock icon, no main window.

@@ -43,10 +43,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         LegacyDataMigration.migrateDefaultCSV(named: "vocab-cards.csv")
         LegacyDataMigration.migrateDefaultCSV(named: "clipboard-phrases.csv")
 
-        // Touch the singleton so Sparkle starts its scheduled background update
-        // checks now, not only when the user opens the "Check for Updates…" menu item.
-        _ = UpdaterController.shared
-
         // Global hotkey for "New Translation…". The handler runs on the main
         // thread; assumeIsolated lets us call into the @MainActor AppModel without
         // hopping a runloop (so the window appears on the same keypress).
