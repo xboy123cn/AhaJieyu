@@ -278,6 +278,10 @@ struct SettingsView: View {
                         Spacer()
                         Text(appVersion).foregroundStyle(.secondary)
                     }
+                    Button(String(localized: "About Aha_解语")) {
+                        NSApplication.shared.activate(ignoringOtherApps: true)
+                        NSApplication.shared.orderFrontStandardAboutPanel(nil)
+                    }
                     Button(String(localized: "View Releases on GitHub…")) {
                         if let url = URL(string: "https://github.com/xboy123cn/AhaJieyu/releases/latest") {
                             NSWorkspace.shared.open(url)

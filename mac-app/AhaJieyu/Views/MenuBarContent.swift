@@ -21,11 +21,6 @@ struct MenuBarContent: View {
         .disabled(model.isCapturingScreenText)
 
         Divider()
-        Button(String(localized: "About Aha_解语")) {
-            NSApplication.shared.activate(ignoringOtherApps: true)
-            NSApplication.shared.orderFrontStandardAboutPanel(nil)
-        }
-        Divider()
         Button("解语历史…") {
             HistoryWindowController.shared.present()
         }
