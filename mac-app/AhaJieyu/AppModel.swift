@@ -214,18 +214,19 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Called on every input-field text change. Uses a 1-second *debounce*
+    /// Called on every input-field text change. Uses a 2.5-second *debounce*
     /// measured from the last change, not a fixed delay from the first key:
     /// while the user is still typing, each keystroke cancels and restarts the
-    /// timer, so nothing fires mid-sentence. Only a genuine 1-second pause
-    /// triggers a translation. Skips empty input and text already translated
-    /// by an explicit hand-off (copy / ⇥ / Run), so there's no duplicate call.
+    /// timer, so nothing fires mid-sentence. Only a genuine 2.5-second pause
+    /// (enough for word selection, IME composition, or thinking of the next
+    /// word) triggers a translation. Skips empty input and text already
+    /// translated by an explicit hand-off (copy / ⇥ / Run), so no duplicate call.
     func scheduleAutoTranslate() {
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text != lastAutoTranslatedInput else { return }
         autoTranslateTask?.cancel()
         autoTranslateTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(1000))
+            try? await Task.sleep(for: .milliseconds(2500))
             guard !Task.isCancelled else { return }
             await self?.runAutoTranslate(text)
         }
@@ -241,7 +242,7 @@ final class AppModel: ObservableObject {
     /// any in-flight request first, so clearing the input mid-stream (then a mode
     /// switch) doesn't leave a stale task running. No-op on blank input.
     /// Triggered by an explicit action (copy in another app, ⇥ paste, the Run
-    /// button, ⌘↵ / ⌘R) or by the 1-second typing-pause debounce above.
+    /// button, ⌘↵ / ⌘R) or by the 2.5-second typing-pause debounce above.
     func translate() {
         task?.cancel()
         followUpTask?.cancel()
