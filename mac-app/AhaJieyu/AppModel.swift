@@ -80,6 +80,11 @@ final class AppModel: ObservableObject {
     private var sentenceTask: Task<Void, Never>?
     /// 解惑参考来源抓取任务，独立于主 LLM 流；单源失败不影响其他源。
     private var wikiTask: Task<Void, Never>?
+    /// Debounced auto-translate timer, reset on every keystroke.
+    private var autoTranslateTask: Task<Void, Never>?
+    /// Last input that already triggered a translation — prevents a programmatic
+    /// hand-off (copy / ⇥ / Run) from firing a second debounced request.
+    private var lastAutoTranslatedInput: String = ""
 
     private init() {}
 
@@ -122,6 +127,8 @@ final class AppModel: ObservableObject {
         cardTask?.cancel()
         sentenceTask?.cancel()
         wikiTask?.cancel()
+        autoTranslateTask?.cancel()
+        lastAutoTranslatedInput = ""
         inputText = ""
         output = ""
         errorText = nil
@@ -207,18 +214,43 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Called on every input-field text change. Uses a 1-second *debounce*
+    /// measured from the last change, not a fixed delay from the first key:
+    /// while the user is still typing, each keystroke cancels and restarts the
+    /// timer, so nothing fires mid-sentence. Only a genuine 1-second pause
+    /// triggers a translation. Skips empty input and text already translated
+    /// by an explicit hand-off (copy / ⇥ / Run), so there's no duplicate call.
+    func scheduleAutoTranslate() {
+        let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text != lastAutoTranslatedInput else { return }
+        autoTranslateTask?.cancel()
+        autoTranslateTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1000))
+            guard !Task.isCancelled else { return }
+            await self?.runAutoTranslate(text)
+        }
+    }
+
+    private func runAutoTranslate(_ text: String) async {
+        let current = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard current == text, current != lastAutoTranslatedInput else { return }
+        translate()
+    }
+
     /// (Re)runs translation for the current input text and mode. Always cancels
     /// any in-flight request first, so clearing the input mid-stream (then a mode
     /// switch) doesn't leave a stale task running. No-op on blank input.
-    /// Only explicit actions trigger this: copying in another app, ⇥ paste,
-    /// the Run button, ⌘↵ or ⌘R — never typing in the input field.
+    /// Triggered by an explicit action (copy in another app, ⇥ paste, the Run
+    /// button, ⌘↵ / ⌘R) or by the 1-second typing-pause debounce above.
     func translate() {
         task?.cancel()
         followUpTask?.cancel()
         cardTask?.cancel()
         wikiTask?.cancel()
+        autoTranslateTask?.cancel()
         clearTutorState()
         let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        lastAutoTranslatedInput = text
         guard !text.isEmpty else {
             // Nothing to translate: clear any prior result so a stale output
             // doesn't linger under a now-changed mode label.

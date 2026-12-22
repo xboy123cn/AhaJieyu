@@ -299,7 +299,13 @@ struct TranslationView: View {
     }
 
     private var inputField: some View {
-        TextEditor(text: $model.inputText)
+        TextEditor(text: Binding(
+            get: { model.inputText },
+            set: { newValue in
+                model.inputText = newValue
+                model.scheduleAutoTranslate()
+            }
+        ))
         .font(.body)
         .scrollContentBackground(.hidden)
         .frame(height: inputHeight)
