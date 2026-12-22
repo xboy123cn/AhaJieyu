@@ -102,13 +102,13 @@ bash tools/verify.sh      # 逻辑断言
 
 **常用设置**：默认 / 回译目标语言、追问回答语言（中文 / 目标外语）、复制即翻译开关、朗读音色、解语历史保留、CSV 路径、全局快捷键。
 
-> **关于 Key 的存储**：Key 以**明文**保存在本机 `UserDefaults`（`~/Library/Preferences/com.aha.jieyu.dev.plist`）。因为应用是 ad-hoc 签名、没有稳定的代码身份，Keychain 每次重编译都会弹授权框，所以用明文做了取舍——即便改用 Keychain，ad-hoc 下也无法真正阻止同机其他进程读取。Key 不会写入导出的 CSV、不会上传、不进代码仓库；但同机进程与备份可能读到，请勿公开含真实 Key 的配置截图。**建议用专用、限额度、可随时撤销的 Key**。
+> **关于 Key 的存储**：Key 以**明文**保存在本机 `UserDefaults`（正式版 `~/Library/Preferences/com.aha.jieyu.plist`，开发版 `com.aha.jieyu.dev.plist`）。因为应用是 ad-hoc 签名、没有稳定的代码身份，Keychain 每次重编译都会弹授权框，所以用明文做了取舍——即便改用 Keychain，ad-hoc 下也无法真正阻止同机其他进程读取。Key 不会写入导出的 CSV、不会上传、不进代码仓库；但同机进程与备份可能读到，请勿公开含真实 Key 的配置截图。**建议用专用、限额度、可随时撤销的 Key**。
 
 ---
 
 ## 隐私与数据安全
 
-- **本地数据**：原文、译文、历史、助记卡、剪贴板都在 `~/Library/Application Support/com.aha.jieyu.dev/`，不上传、不同步。
+- **本地数据**：原文、译文、历史、助记卡、剪贴板都在 `~/Library/Application Support/com.aha.jieyu/`（开发版为 `com.aha.jieyu.dev`），不上传、不同步。卸载 App 不会自动删除这些文件，需要彻底清理时请一并删除该目录及上面的偏好文件。
 - **联网行为**：仅在你主动使用时发生——调用你自己的模型 API、解惑查询维基 / 萌典公开接口、在线语音朗读。
 - **API Key 存储**：明文存本机 `UserDefaults`，不入库、不导出；无账号、无遥测。
 - **完全离线**：选 Ollama 或 Apple 本机模型、只用本机朗读，即可全程离线。OCR 与本机语音始终在设备端完成。
