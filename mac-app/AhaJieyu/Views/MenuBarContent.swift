@@ -25,11 +25,6 @@ struct MenuBarContent: View {
             NSApplication.shared.activate(ignoringOtherApps: true)
             NSApplication.shared.orderFrontStandardAboutPanel(nil)
         }
-        Button(String(localized: "View Releases on GitHub…")) {
-            if let url = URL(string: "https://github.com/xboy123cn/AhaJieyu/releases/latest") {
-                NSWorkspace.shared.open(url)
-            }
-        }
         Divider()
         Button("解语历史…") {
             HistoryWindowController.shared.present()

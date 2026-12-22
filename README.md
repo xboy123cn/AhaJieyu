@@ -60,7 +60,7 @@
 
 OCR 首次使用会主动弹「屏幕录制」授权框，允许后**完全退出 App 再重开**。每次更新重装签名变化，权限可能需重新授予。
 
-**后续版本**：菜单栏 →「在 GitHub 查看新版本…」，或回到 Releases 手动下载新版覆盖安装。本 fork 不含应用内自动更新。
+**后续版本**：设置最下方 →「在 GitHub 查看新版本…」，或回到 Releases 手动下载新版覆盖安装。本 fork 不含应用内自动更新。
 
 **源码构建**（macOS 26+ / Xcode 26+ / [XcodeGen](https://github.com/yonaskolb/XcodeGen)）：
 
@@ -108,7 +108,8 @@ bash tools/verify.sh      # 逻辑断言
 
 ## 隐私与数据安全
 
-- **本地数据**：原文、译文、历史、助记卡、剪贴板都在 `~/Library/Application Support/com.aha.jieyu/`（开发版为 `com.aha.jieyu.dev`），不上传、不同步。卸载 App 不会自动删除这些文件，需要彻底清理时请一并删除该目录及上面的偏好文件。
+- **本地数据**：原文、译文、历史、助记卡、剪贴板都在 `~/Library/Application Support/com.aha.jieyu/`（开发版为 `com.aha.jieyu.dev`），不上传、不同步。
+- **卸载清理**：设置最下方 →「卸载并清除所有数据」会删除全部 API Key、偏好、历史与助记卡，移除登录项并把 App 移入废纸篓；直接把运行中的 App 拖进废纸篓也会自动清除这些数据。若先退出 App 再删除包，macOS 没有卸载回调，需手动删除上述目录与 `~/Library/Preferences/com.aha.jieyu.plist`。你在设置里指定到外部文件夹的 CSV 不会被自动删除。
 - **联网行为**：仅在你主动使用时发生——调用你自己的模型 API、解惑查询维基 / 萌典公开接口、在线语音朗读。
 - **API Key 存储**：明文存本机 `UserDefaults`，不入库、不导出；无账号、无遥测。
 - **完全离线**：选 Ollama 或 Apple 本机模型、只用本机朗读，即可全程离线。OCR 与本机语音始终在设备端完成。

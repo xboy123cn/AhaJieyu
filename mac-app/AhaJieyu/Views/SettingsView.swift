@@ -16,6 +16,15 @@ struct SettingsView: View {
     @State private var modelNote: String = ""
     @State private var loginItemNote: String = ""
     @State private var loginItemRequiresApproval = false
+    @State private var showUninstallConfirm = false
+    @State private var uninstallNote: String = ""
+
+    private var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
 
     var body: some View {
         ScrollView {
@@ -261,6 +270,42 @@ struct SettingsView: View {
                 Section("Shortcuts") {
                     KeyboardShortcuts.Recorder(String(localized: "New Translation…"), name: .newTranslation)
                     KeyboardShortcuts.Recorder(String(localized: "OCR Screen Text…"), name: .ocrScreenText)
+                }
+
+                Section {
+                    HStack {
+                        Text("当前版本")
+                        Spacer()
+                        Text(appVersion).foregroundStyle(.secondary)
+                    }
+                    Button(String(localized: "View Releases on GitHub…")) {
+                        if let url = URL(string: "https://github.com/xboy123cn/AhaJieyu/releases/latest") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    Button(role: .destructive) {
+                        showUninstallConfirm = true
+                    } label: {
+                        Text("卸载并清除所有数据")
+                    }
+                    .confirmationDialog("确定卸载并清除所有数据？", isPresented: $showUninstallConfirm) {
+                        Button("卸载并清除", role: .destructive) {
+                            if !UninstallService.uninstall() {
+                                uninstallNote = "数据已清除，但未能自动把 App 移入废纸篓，请手动删除 /Applications/Aha_解语.app。"
+                            }
+                        }
+                        Button("取消", role: .cancel) {}
+                    } message: {
+                        Text("会立即删除所有 API Key、解语历史、助记卡与本机偏好设置，移除开机启动项，并把 App 移入废纸篓。此操作无法撤销；你在设置里指定到外部文件夹的 CSV 不会被删除。")
+                    }
+                    if !uninstallNote.isEmpty {
+                        Text(uninstallNote).font(.caption).foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text("版本与卸载")
+                } footer: {
+                    Text("直接把运行中的 App 拖进废纸篓也会自动清除 Key 与历史；若先退出再删 App，请先点上面的「卸载并清除所有数据」。")
+                        .font(.caption)
                 }
             }
             .formStyle(.grouped)

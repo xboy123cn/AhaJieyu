@@ -16,6 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    /// Watches for the app bundle being dragged to the Trash while running.
+    private var trashWatchTimer: Timer?
+
     func applicationDidFinishLaunching(_: Notification) {
         if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let icon = NSImage(contentsOf: iconURL)
@@ -55,6 +58,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.onKeyUp(for: .ocrScreenText) {
             MainActor.assumeIsolated {
                 AppModel.shared.captureScreenText()
+            }
+        }
+
+        // If the running app is dragged to the Trash, wipe API keys and local
+        // history before quitting. Gives a few seconds of grace after launch.
+        UninstallService.captureIdentity()
+        trashWatchTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard UninstallService.isAppInTrash() else { return }
+                self?.trashWatchTimer?.invalidate()
+                self?.trashWatchTimer = nil
+                UninstallService.wipeAppData()
+                NSApp.terminate(nil)
             }
         }
     }
